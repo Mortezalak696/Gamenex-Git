@@ -1,0 +1,75 @@
+import { requireOwner } from "@/lib/owner";
+import { prisma } from "@/lib/prisma";
+import Pager from "@/components/admin/Pager";
+import { auditLabel, formatDateTime } from "@/lib/format";
+import styles from "@/components/admin/admin.module.css";
+
+const PAGE_SIZE = 30;
+
+type Props = { searchParams: Promise<{ page?: string }> };
+
+export default async function AuditPage({ searchParams }: Props) {
+  await requireOwner();
+  const sp = await searchParams;
+  const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+
+  const [total, logs] = await Promise.all([
+    prisma.auditLog.count(),
+    prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      include: {
+        actor: { select: { firstName: true, lastName: true } },
+        gameCenter: { select: { name: true } },
+      },
+    }),
+  ]);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.pageHead}>
+        <div>
+          <h1 className={styles.pageTitle}>گزارش فعالیت‌ها</h1>
+          <p className={styles.pageDesc}>ثبت تغییرناپذیر کارهای مهم کاربران و مدیران</p>
+        </div>
+      </div>
+
+      {logs.length === 0 ? (
+        <div className={`${styles.panel} ${styles.empty}`}>فعالیتی ثبت نشده است.</div>
+      ) : (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>زمان</th>
+                <th>انجام‌دهنده</th>
+                <th>رخداد</th>
+                <th>مربوط به</th>
+                <th>IP</th>
+                <th>جزئیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((l) => (
+                <tr key={l.id}>
+                  <td>{formatDateTime(l.createdAt)}</td>
+                  <td>{l.actor ? `${l.actor.firstName} ${l.actor.lastName}` : "سیستم"}</td>
+                  <td className={styles.cellMain}>{auditLabel(l.action)}</td>
+                  <td>{l.gameCenter?.name ?? l.entity ?? "—"}</td>
+                  <td className={styles.ltr}>{l.ip ?? "—"}</td>
+                  <td className={`${styles.cellSub} ${styles.ltr}`}>
+                    {l.meta ? JSON.stringify(l.meta).slice(0, 120) : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Pager basePath="/admin/audit" params={{}} page={page} pages={pages} />
+    </div>
+  );
+}

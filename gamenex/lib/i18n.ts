@@ -1,0 +1,283 @@
+import type { Locale } from "@/lib/prefs";
+
+export const fa = {
+  meta: {
+    title: "GameNex | سامانه مدیریت هوشمند گیم‌نت",
+    description:
+      "مدیریت دستگاه‌ها، سانس‌ها، مشتریان، فروش و گزارش مالی گیم‌نت در یک پنل.",
+  },
+  nav: {
+    home: "خانه",
+    pricing: "پلن‌ها",
+    about: "درباره ما",
+    contact: "ارتباط با ما",
+    login: "ورود",
+    register: "ثبت‌نام",
+    openMenu: "باز کردن منو",
+    closeMenu: "بستن منو",
+    mainMenu: "منوی اصلی",
+  },
+  controls: {
+    theme: "رنگ‌بندی",
+    mode: "حالت نمایش",
+    language: "تغییر زبان",
+    langButton: "EN",
+    light: "حالت روشن",
+    dark: "حالت تیره",
+    themes: {
+      red: "مشکی و قرمز",
+      purple: "مشکی و بنفش",
+      green: "مشکی و سبز",
+      special: "ویژه",
+    },
+  },
+  hero: {
+    badge: "سامانه مدیریت هوشمند گیم‌نت",
+    titleBefore: "گیم‌نت‌تان را ",
+    titleHighlight: "هوشمند",
+    titleAfter: " مدیریت کنید",
+    lead: "سانس‌ها، دستگاه‌ها، مشتریان، فروش و گزارش مالی در یک پنل ساده، سریع و قابل اعتماد. کمتر نگران حساب‌وکتاب باشید و بیشتر روی مجموعه‌تان تمرکز کنید.",
+    primary: "ثبت گیم‌نت",
+    secondary: "مشاهده امکانات",
+  },
+  trust: [
+    { title: "محاسبات سمت سرور", text: "زمان، هزینه و پرداخت‌ها در سرور محاسبه و تأیید می‌شود." },
+    { title: "اطلاعات مستقل", text: "داده هر گیم‌نت کاملاً جدا از بقیه نگهداری می‌شود." },
+    { title: "فارسی و انگلیسی", text: "رابط دو زبانه با جهت‌بندی کامل راست‌به‌چپ و چپ‌به‌راست." },
+    { title: "برای همه دستگاه‌ها", text: "سازگار با موبایل، تبلت و نمایشگرهای کوچک و بزرگ." },
+  ],
+  why: {
+    eyebrow: "چرا GameNex",
+    title: "ساخته‌شده برای کار روزانه گیم‌نت",
+    text: "سه اصل که در طراحی سامانه رعایت شده است.",
+    items: [
+      { title: "دقیق و قابل اعتماد", text: "محاسبه زمان و هزینه سانس‌ها و پرداخت‌ها سمت سرور انجام می‌شود، نه در مرورگر." },
+      { title: "ساده و سریع", text: "رابط روشن و فارسی، طوری که حتی کاربر کم‌تجربه هم در چند دقیقه کار با آن را یاد بگیرد." },
+      { title: "مستقل و امن", text: "اطلاعات هر گیم‌نت جداست و با پایان اشتراک، اطلاعات شما حذف نمی‌شود." },
+    ],
+  },
+  features: {
+    eyebrow: "امکانات",
+    title: "هر آنچه برای اداره گیم‌نت لازم است",
+    text: "از کنترل سانس تا گزارش مالی، همه در یک پنل.",
+    items: [
+      { title: "مدیریت دستگاه‌ها", text: "PS5، PS4، Xbox و PC با وضعیت رنگی: آزاد، مشغول، رزرو و ..." },
+      { title: "سانس‌های دقیق", text: "شروع، توقف، ادامه و پایان با محاسبه خودکار مدت و هزینه." },
+      { title: "مشتریان و بدهی‌ها", text: "پروفایل مشتری، سوابق مراجعه، پرداخت و تسویه بدهی." },
+      { title: "رزرو دستگاه", text: "تقویم رزروها، بیعانه و جلوگیری از رزرو متداخل." },
+      { title: "فروش و انبار", text: "ثبت فروش محصولات، کاهش خودکار موجودی و هشدار کمبود." },
+      { title: "مدیریت مالی", text: "ثبت درآمد و هزینه، تفکیک منابع درآمد و محاسبه سود و زیان." },
+      { title: "کارکنان و دسترسی‌ها", text: "هر کارمند فقط صفحاتی را می‌بیند که اجازه دارد." },
+      { title: "گزارش‌ها", text: "گزارش روزانه، ماهانه و سالانه با نمودار و خروجی Excel و PDF." },
+    ],
+  },
+  learn: {
+    eyebrow: "آموزش",
+    title: "آموزش‌های ویدیویی",
+    text: "ویدیوهای کوتاه برای یادگیری سریع کار با پنل.",
+    soon: "به‌زودی",
+    items: [
+      { tag: "مقدماتی", title: "شروع سریع: ثبت گیم‌نت و ورود به پنل" },
+      { tag: "دستگاه‌ها", title: "افزودن دستگاه‌ها و تعیین تعرفه" },
+      { tag: "سانس‌ها", title: "شروع و پایان سانس و ثبت پرداخت" },
+      { tag: "فروش", title: "مدیریت فروش و انبار" },
+    ],
+  },
+  steps: {
+    eyebrow: "شروع کار",
+    title: "راه‌اندازی در سه مرحله",
+    items: [
+      { title: "ثبت‌نام و ثبت گیم‌نت", text: "حساب بسازید و اطلاعات مجموعه‌تان را وارد کنید." },
+      { title: "تأیید و انتخاب پلن", text: "پس از بررسی و تأیید درخواست، پلن مناسب را انتخاب کنید." },
+      { title: "فعال‌سازی و شروع کار", text: "بعد از پرداخت، پنل مدیریت گیم‌نت شما آماده است." },
+    ],
+  },
+  plans: {
+    eyebrow: "اشتراک‌ها",
+    title: "پلن مناسب خودتان را انتخاب کنید",
+    text: "قیمت و امکانات هر پلن به‌زودی اعلام می‌شود.",
+    price: "به‌زودی",
+    cta: "ثبت گیم‌نت",
+    items: [
+      { name: "اشتراک ماهانه", days: "۳۰ روز" },
+      { name: "اشتراک سه‌ماهه", days: "۹۰ روز" },
+      { name: "اشتراک سالانه", days: "۳۶۵ روز" },
+    ],
+  },
+  about: {
+    eyebrow: "درباره ما",
+    title: "درباره GameNex",
+    text: "GameNex برای این ساخته شد که صاحبان گیم‌نت به‌جای دفتر و ماشین‌حساب، با یک پنل مطمئن و ساده مجموعه‌شان را اداره کنند. هدف ما محصولی است که هم برای گیم‌نت کوچک محله و هم برای مجموعه‌های بزرگ‌تر جواب بدهد.",
+  },
+  faq: {
+    eyebrow: "سوالات متداول",
+    title: "پاسخ سوال‌های رایج",
+    items: [
+      { q: "GameNex چیست؟", a: "یک سامانه آنلاین برای مدیریت گیم‌نت: دستگاه‌ها، سانس‌ها، مشتریان، رزروها، فروش، مالی، کارکنان و گزارش‌ها در یک پنل." },
+      { q: "برای چه گیم‌نت‌هایی مناسب است؟", a: "برای گیم‌نت‌های کوچک، متوسط و بزرگ. تعداد دستگاه و کارمند مجاز در هر پلن متفاوت تعریف می‌شود." },
+      { q: "قیمت اشتراک چقدر است؟", a: "سه پلن ماهانه، سه‌ماهه و سالانه داریم. قیمت‌ها به‌زودی اعلام می‌شود." },
+      { q: "اگر اشتراکم تمام شود اطلاعاتم از بین می‌رود؟", a: "خیر. سوابق مالی، مشتریان و دستگاه‌های شما حفظ می‌شود و فقط دسترسی به امکانات مدیریتی تا تمدید محدود می‌شود." },
+    ],
+  },
+  cta: {
+    title: "آماده‌اید گیم‌نت‌تان را هوشمند کنید؟",
+    text: "همین حالا ثبت‌نام کنید و مجموعه‌تان را ثبت کنید.",
+    button: "شروع کنید",
+  },
+  footer: {
+    about: "GameNex سامانه مدیریت هوشمند گیم‌نت‌هاست؛ از کنترل سانس و دستگاه‌ها تا فروش، رزرو و گزارش مالی، همه در یک پنل.",
+    linksTitle: "لینک‌های سایت",
+    links: { home: "خانه", features: "امکانات", pricing: "پلن‌ها", learn: "آموزش‌ها" },
+    helpTitle: "راهنما",
+    help: { faq: "سوالات متداول", terms: "قوانین و مقررات", privacy: "حریم خصوصی", about: "درباره ما" },
+    contactTitle: "ارتباط با ما",
+    contact: { email: "info@example.com", phone: "۰۹۱۲۰۰۰۰۰۰۰", address: "ایران، آدرس شما" },
+    socials: { telegram: "تلگرام", instagram: "اینستاگرام", aparat: "آپارات" },
+    badge1: "جای نماد اعتماد الکترونیکی",
+    badge2: "جای نماد دوم",
+    rights: "تمامی حقوق محفوظ است.",
+  },
+};
+
+export type Dictionary = typeof fa;
+
+export const en: Dictionary = {
+  meta: {
+    title: "GameNex | Smart gaming center management",
+    description:
+      "Manage devices, sessions, customers, sales and financial reports of your gaming center in one panel.",
+  },
+  nav: {
+    home: "Home",
+    pricing: "Plans",
+    about: "About",
+    contact: "Contact",
+    login: "Log in",
+    register: "Sign up",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    mainMenu: "Main menu",
+  },
+  controls: {
+    theme: "Color theme",
+    mode: "Appearance",
+    language: "Change language",
+    langButton: "فا",
+    light: "Light mode",
+    dark: "Dark mode",
+    themes: {
+      red: "Black & Red",
+      purple: "Black & Purple",
+      green: "Black & Green",
+      special: "Special",
+    },
+  },
+  hero: {
+    badge: "Smart gaming center management",
+    titleBefore: "Run your gaming center ",
+    titleHighlight: "the smart way",
+    titleAfter: "",
+    lead: "Sessions, devices, customers, sales and financial reports in one simple, fast and reliable panel. Spend less time on bookkeeping and more on your business.",
+    primary: "Register your center",
+    secondary: "Explore features",
+  },
+  trust: [
+    { title: "Server-side calculations", text: "Time, cost and payments are calculated and verified on the server." },
+    { title: "Isolated data", text: "Each gaming center's data is kept completely separate from the others." },
+    { title: "Persian and English", text: "A bilingual interface with full right-to-left and left-to-right layouts." },
+    { title: "Works on every device", text: "Responsive on phones, tablets and small or large screens." },
+  ],
+  why: {
+    eyebrow: "Why GameNex",
+    title: "Built for the daily work of a gaming center",
+    text: "Three principles followed throughout the design.",
+    items: [
+      { title: "Accurate and reliable", text: "Session time, cost and payments are calculated on the server, not in the browser." },
+      { title: "Simple and fast", text: "A clear interface that even a first-time user can learn in minutes." },
+      { title: "Independent and secure", text: "Every center's data is separate, and nothing is deleted when a subscription ends." },
+    ],
+  },
+  features: {
+    eyebrow: "Features",
+    title: "Everything you need to run a gaming center",
+    text: "From session control to financial reports, all in one panel.",
+    items: [
+      { title: "Device management", text: "PS5, PS4, Xbox and PC with clear color-coded status: free, busy, reserved and more." },
+      { title: "Accurate sessions", text: "Start, pause, resume and end sessions with automatic time and cost calculation." },
+      { title: "Customers and debts", text: "Customer profiles, visit history, payments and debt settlement." },
+      { title: "Reservations", text: "A booking calendar, deposits and protection against overlapping bookings." },
+      { title: "Sales and inventory", text: "Record product sales, reduce stock automatically and get low-stock alerts." },
+      { title: "Financial management", text: "Track income and expenses, separate revenue sources and see profit and loss." },
+      { title: "Staff and permissions", text: "Each employee sees only the pages they are allowed to." },
+      { title: "Reports", text: "Daily, monthly and yearly reports with charts and Excel and PDF export." },
+    ],
+  },
+  learn: {
+    eyebrow: "Learn",
+    title: "Video tutorials",
+    text: "Short videos to learn the panel quickly.",
+    soon: "Coming soon",
+    items: [
+      { tag: "Basics", title: "Quick start: register your center and open the panel" },
+      { tag: "Devices", title: "Adding devices and setting rates" },
+      { tag: "Sessions", title: "Starting and ending a session and recording payment" },
+      { tag: "Sales", title: "Managing sales and inventory" },
+    ],
+  },
+  steps: {
+    eyebrow: "Getting started",
+    title: "Up and running in three steps",
+    items: [
+      { title: "Sign up and register your center", text: "Create an account and enter your center's details." },
+      { title: "Approval and plan selection", text: "Once your request is approved, choose the plan that suits you." },
+      { title: "Activation and first use", text: "After payment, your management panel is ready." },
+    ],
+  },
+  plans: {
+    eyebrow: "Subscriptions",
+    title: "Choose the plan that fits you",
+    text: "Prices and plan features will be announced soon.",
+    price: "Coming soon",
+    cta: "Register your center",
+    items: [
+      { name: "Monthly plan", days: "30 days" },
+      { name: "Quarterly plan", days: "90 days" },
+      { name: "Yearly plan", days: "365 days" },
+    ],
+  },
+  about: {
+    eyebrow: "About",
+    title: "About GameNex",
+    text: "GameNex was built so gaming center owners can run their business with a reliable, simple panel instead of notebooks and calculators. Our goal is a product that works for a small neighborhood center and for larger businesses alike.",
+  },
+  faq: {
+    eyebrow: "FAQ",
+    title: "Answers to common questions",
+    items: [
+      { q: "What is GameNex?", a: "An online system for managing a gaming center: devices, sessions, customers, reservations, sales, finance, staff and reports in one panel." },
+      { q: "Which gaming centers is it for?", a: "Small, medium and large centers. The number of devices and staff allowed is defined per plan." },
+      { q: "How much does a subscription cost?", a: "We offer monthly, quarterly and yearly plans. Prices will be announced soon." },
+      { q: "Is my data lost if my subscription ends?", a: "No. Your financial records, customers and devices are kept, and only access to management features is limited until you renew." },
+    ],
+  },
+  cta: {
+    title: "Ready to run your gaming center the smart way?",
+    text: "Sign up now and register your center.",
+    button: "Get started",
+  },
+  footer: {
+    about: "GameNex is a smart management system for gaming centers: from session and device control to sales, reservations and financial reports, all in one panel.",
+    linksTitle: "Site links",
+    links: { home: "Home", features: "Features", pricing: "Plans", learn: "Tutorials" },
+    helpTitle: "Help",
+    help: { faq: "FAQ", terms: "Terms of service", privacy: "Privacy policy", about: "About" },
+    contactTitle: "Contact",
+    contact: { email: "info@example.com", phone: "+98 912 000 0000", address: "Iran, your address" },
+    socials: { telegram: "Telegram", instagram: "Instagram", aparat: "Aparat" },
+    badge1: "Trust badge placeholder",
+    badge2: "Second badge placeholder",
+    rights: "All rights reserved.",
+  },
+};
+
+export const dictionaries: Record<Locale, Dictionary> = { fa, en };
