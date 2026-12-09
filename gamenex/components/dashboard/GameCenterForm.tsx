@@ -1,9 +1,8 @@
 
 "use client";
 import { createGameCenterAction } from "@/lib/actions/gamecenter";
-import {
-  initialGameCenterState,
-} from "@/lib/gamecenter-types";
+import { initialGameCenterState } from "@/lib/gamecenter-types";
+
 
 import { useActionState } from "react";
 import Field from "@/components/auth/Field";
