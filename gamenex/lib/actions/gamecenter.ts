@@ -1,20 +1,12 @@
 
 "use server";
-
+import type { GameCenterFormState } from "@/lib/gamecenter-types";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireViewer } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import { cleanName, toEnglishDigits } from "@/lib/validation";
-
-export type GameCenterFormState = {
-  error?: string;
-  fieldErrors?: Record<string, string>;
-  values?: Record<string, string>;
-};
-
-export const initialGameCenterState: GameCenterFormState = {};
 
 function getValue(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
