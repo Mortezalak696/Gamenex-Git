@@ -1,6 +1,9 @@
+
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import AdminShell, { type NavItem } from "@/components/admin/AdminShell";
 import { requireAdmin } from "@/lib/auth";
+import { PANEL_MODE_COOKIE, type PanelMode } from "@/lib/admin-mode";
 import type { Permission } from "@/lib/permissions";
 
 type Entry = NavItem & { perm?: Permission };
@@ -18,8 +21,16 @@ const NAV: Entry[] = [
   { href: "#settings", label: "تنظیمات سامانه", icon: "settings", disabled: true },
 ];
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const viewer = await requireAdmin();
+  const cookieStore = await cookies();
+
+  const savedMode = cookieStore.get(PANEL_MODE_COOKIE)?.value;
+  const initialMode: PanelMode = savedMode === "light" ? "light" : "dark";
 
   const items: NavItem[] = NAV.filter(
     (entry) => !entry.perm || viewer.permissions.includes(entry.perm)
@@ -34,7 +45,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <AdminShell
       items={items}
       userName={`${viewer.firstName} ${viewer.lastName}`}
-      roleLabel={viewer.isOwner ? "مالک سامانه" : (viewer.roleName ?? "ادمین")}
+      roleLabel={viewer.isOwner ? "مالک سامانه" : viewer.roleName ?? "ادمین"}
+      initialMode={initialMode}
     >
       {children}
     </AdminShell>

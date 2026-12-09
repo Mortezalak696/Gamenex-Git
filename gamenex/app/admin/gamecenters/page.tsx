@@ -1,156 +1,228 @@
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { requireOwner } from "@/lib/owner";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import StatusBadge from "@/components/admin/StatusBadge";
-import ReviewActions from "@/components/admin/ReviewActions";
+import Pager from "@/components/admin/Pager";
 import {
-  ACCOUNT_TYPE_LABEL,
-  auditLabel,
   formatDateTime,
   formatNumber,
   gameCenterStatus,
 } from "@/lib/format";
 import styles from "@/components/admin/admin.module.css";
 
-type Props = { params: Promise<{ id: string }> };
+const PAGE_SIZE = 20;
 
-export default async function GameCenterDetailPage({ params }: Props) {
-  await requireOwner();
-  const { id } = await params;
+type Props = {
+  searchParams: Promise<{
+    status?: string;
+    q?: string;
+    page?: string;
+  }>;
+};
 
-  const center = await prisma.gameCenter.findUnique({
-    where: { id },
-    include: {
-      createdBy: {
-        select: { firstName: true, lastName: true, phone: true, email: true, accountType: true },
+const STATUSES = [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "SUSPENDED",
+  "ACTIVE",
+  "INACTIVE",
+] as const;
+
+export default async function GameCentersPage({ searchParams }: Props) {
+  await requireAdmin("gamecenters.view");
+
+  const sp = await searchParams;
+  const status = STATUSES.find((item) => item === sp.status);
+  const q = (sp.q ?? "").trim().slice(0, 80);
+  const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+
+  const where = {
+    ...(status ? { status } : {}),
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" as const } },
+            { ownerName: { contains: q, mode: "insensitive" as const } },
+            { city: { contains: q, mode: "insensitive" as const } },
+            { phone: { contains: q } },
+          ],
+        }
+      : {}),
+  };
+
+  const [total, centers, grouped] = await Promise.all([
+    prisma.gameCenter.count({ where }),
+    prisma.gameCenter.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        name: true,
+        ownerName: true,
+        phone: true,
+        city: true,
+        deviceCount: true,
+        status: true,
+        createdAt: true,
       },
-      subscriptions: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        include: { plan: { select: { name: true } } },
-      },
-    },
-  });
-  if (!center) notFound();
+    }),
+    prisma.gameCenter.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+    }),
+  ]);
 
-  const logs = await prisma.auditLog.findMany({
-    where: { gameCenterId: id },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-    include: { actor: { select: { firstName: true, lastName: true } } },
-  });
+  const counts = new Map(
+    grouped.map((item) => [item.status, item._count._all])
+  );
 
-  const st = gameCenterStatus(center.status);
-  const sub = center.subscriptions[0];
+  const allCount = grouped.reduce(
+    (sum, item) => sum + item._count._all,
+    0
+  );
 
-  const rows: [string, React.ReactNode][] = [
-    ["نام گیم‌نت", center.name],
-    ["نام مالک یا مسئول", center.ownerName],
-    ["تلفن", <span key="p" className={styles.ltr}>{center.phone}</span>],
-    ["استان و شهر", `${center.province}، ${center.city}`],
-    ["آدرس", center.address],
-    ["نوع مجموعه", center.type],
-    ["تعداد دستگاه‌ها", formatNumber(center.deviceCount)],
-    ["توضیحات", center.description ?? "—"],
-    ["تاریخ ثبت", formatDateTime(center.createdAt)],
-    ["تاریخ آخرین بررسی", center.reviewedAt ? formatDateTime(center.reviewedAt) : "—"],
-    ["اشتراک", sub ? `${sub.plan.name} (${sub.status})` : "اشتراکی ثبت نشده است"],
-  ];
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const statusHref = (value?: string) => {
+    const params = new URLSearchParams();
+
+    if (value) params.set("status", value);
+    if (q) params.set("q", q);
+
+    const query = params.toString();
+    return query ? `/admin/gamecenters?${query}` : "/admin/gamecenters";
+  };
 
   return (
     <div className={styles.page}>
       <div className={styles.pageHead}>
         <div>
-          <h1 className={styles.pageTitle}>{center.name}</h1>
+          <h1 className={styles.pageTitle}>گیم‌نت‌ها</h1>
           <p className={styles.pageDesc}>
-            <Link href="/admin/gamecenters" className={styles.panelLink}>
-              بازگشت به فهرست
-            </Link>
+            مشاهده و بررسی درخواست‌های ثبت‌شده
           </p>
         </div>
-        <StatusBadge label={st.label} tone={st.tone} />
       </div>
 
-      <div className={styles.grid2}>
-        <section className={styles.panel}>
-          <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>اطلاعات گیم‌نت</h2>
-          </div>
-          <dl className={styles.kv}>
-            {rows.map(([label, value]) => (
-              <div key={label} className={styles.kvRow}>
-                <dt className={styles.kvLabel}>{label}</dt>
-                <dd className={styles.kvValue}>{value}</dd>
-              </div>
-            ))}
-            {center.rejectionReason && (
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>دلیل رد</dt>
-                <dd className={styles.kvValue}>{center.rejectionReason}</dd>
-              </div>
-            )}
-          </dl>
-        </section>
+      <div className={styles.tabs}>
+        <Link
+          href={statusHref()}
+          className={`${styles.tab} ${!status ? styles.tabActive : ""}`}
+        >
+          همه
+          <span className={styles.tabCount}>
+            {formatNumber(allCount)}
+          </span>
+        </Link>
 
-        <div className={styles.page}>
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>ثبت‌کننده</h2>
-            </div>
-            <dl className={styles.kv}>
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>نام</dt>
-                <dd className={styles.kvValue}>
-                  {center.createdBy.firstName} {center.createdBy.lastName}
-                </dd>
-              </div>
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>نوع حساب</dt>
-                <dd className={styles.kvValue}>{ACCOUNT_TYPE_LABEL[center.createdBy.accountType]}</dd>
-              </div>
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>موبایل</dt>
-                <dd className={`${styles.kvValue} ${styles.ltr}`}>{center.createdBy.phone}</dd>
-              </div>
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>ایمیل</dt>
-                <dd className={`${styles.kvValue} ${styles.ltr}`}>{center.createdBy.email}</dd>
-              </div>
-            </dl>
-          </section>
+        {STATUSES.map((item) => {
+          const info = gameCenterStatus(item);
 
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>عملیات</h2>
-            </div>
-            <ReviewActions id={center.id} status={center.status} />
-          </section>
+          return (
+            <Link
+              key={item}
+              href={statusHref(item)}
+              className={`${styles.tab} ${
+                status === item ? styles.tabActive : ""
+              }`}
+            >
+              {info.label}
+              <span className={styles.tabCount}>
+                {formatNumber(counts.get(item) ?? 0)}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
 
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>تاریخچه</h2>
-            </div>
-            {logs.length === 0 ? (
-              <div className={styles.empty}>رخدادی ثبت نشده است.</div>
-            ) : (
-              <ul className={styles.list}>
-                {logs.map((l) => (
-                  <li key={l.id} className={styles.listItem}>
-                    <div>
-                      <div className={styles.listMain}>{auditLabel(l.action)}</div>
-                      <div className={styles.listSub}>
-                        {l.actor ? `${l.actor.firstName} ${l.actor.lastName}` : "سیستم"}
-                      </div>
-                    </div>
-                    <span className={styles.listSub}>{formatDateTime(l.createdAt)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+      <form className={styles.search} action="/admin/gamecenters">
+        {status && (
+          <input type="hidden" name="status" value={status} />
+        )}
+
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="جستجوی نام گیم‌نت، مالک، شهر یا تلفن"
+          className={`${styles.input} ${styles.searchInput}`}
+        />
+
+        <button type="submit" className="btn btn-ghost">
+          جستجو
+        </button>
+      </form>
+
+      {centers.length === 0 ? (
+        <div className={`${styles.panel} ${styles.empty}`}>
+          گیم‌نتی پیدا نشد.
         </div>
-      </div>
+      ) : (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>نام گیم‌نت</th>
+                <th>مالک یا مسئول</th>
+                <th>شهر</th>
+                <th>تعداد دستگاه</th>
+                <th>وضعیت</th>
+                <th>تاریخ ثبت</th>
+                <th />
+              </tr>
+            </thead>
+
+            <tbody>
+              {centers.map((center) => {
+                const info = gameCenterStatus(center.status);
+
+                return (
+                  <tr key={center.id}>
+                    <td className={styles.cellMain}>
+                      {center.name}
+                    </td>
+
+                    <td>{center.ownerName}</td>
+                    <td>{center.city}</td>
+                    <td>{formatNumber(center.deviceCount)}</td>
+
+                    <td>
+                      <StatusBadge
+                        label={info.label}
+                        tone={info.tone}
+                      />
+                    </td>
+
+                    <td>{formatDateTime(center.createdAt)}</td>
+
+                    <td>
+                      <Link
+                        href={`/admin/gamecenters/${center.id}`}
+                        className={`btn btn-ghost ${styles.btnSm}`}
+                      >
+                        مشاهده
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Pager
+        basePath="/admin/gamecenters"
+        params={{
+          status,
+          q: q || undefined,
+        }}
+        page={page}
+        pages={pages}
+      />
     </div>
   );
 }

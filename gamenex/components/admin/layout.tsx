@@ -1,3 +1,4 @@
+
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import AdminShell, { type NavItem } from "@/components/admin/AdminShell";
@@ -16,9 +17,14 @@ const NAV: NavItem[] = [
   { href: "#settings", label: "تنظیمات سامانه", icon: "settings", disabled: true },
 ];
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const viewer = await requireOwner();
   const store = await cookies();
+
   const mode: PanelMode =
     store.get(PANEL_MODE_COOKIE)?.value === "light" ? "light" : "dark";
 
@@ -26,6 +32,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <AdminShell
       items={NAV}
       userName={`${viewer.firstName} ${viewer.lastName}`}
+      roleLabel="مالک سامانه"
       initialMode={mode}
     >
       {children}

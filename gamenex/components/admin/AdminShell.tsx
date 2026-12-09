@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -7,6 +8,7 @@ import {
   CreditCard,
   ExternalLink,
   FileText,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -32,6 +34,7 @@ export type IconKey =
   | "store"
   | "users"
   | "shield"
+  | "key"
   | "log"
   | "card"
   | "chat"
@@ -50,6 +53,7 @@ const ICONS: Record<IconKey, LucideIcon> = {
   store: Store,
   users: Users,
   shield: ShieldCheck,
+  key: KeyRound,
   log: ScrollText,
   card: CreditCard,
   chat: MessageSquare,
@@ -60,14 +64,22 @@ const ICONS: Record<IconKey, LucideIcon> = {
 type Props = {
   items: NavItem[];
   userName: string;
+  roleLabel: string;
   initialMode: PanelMode;
   children: ReactNode;
 };
 
-export default function AdminShell({ items, userName, initialMode, children }: Props) {
+export default function AdminShell({
+  items,
+  userName,
+  roleLabel,
+  initialMode,
+  children,
+}: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<PanelMode>(initialMode);
+
   const close = () => setOpen(false);
 
   function toggleMode() {
@@ -97,6 +109,7 @@ export default function AdminShell({ items, userName, initialMode, children }: P
           <Link href="/admin" onClick={close} aria-label="GameNex">
             <Logo />
           </Link>
+
           <button
             type="button"
             className={styles.closeBtn}
@@ -109,7 +122,8 @@ export default function AdminShell({ items, userName, initialMode, children }: P
 
         <nav className={styles.nav} aria-label="منوی پنل مدیریت">
           {items.map((item) => {
-            const Icon = ICONS[item.icon] ?? LayoutDashboard;
+            const Icon = ICONS[item.icon];
+
             if (item.disabled) {
               return (
                 <span
@@ -122,12 +136,15 @@ export default function AdminShell({ items, userName, initialMode, children }: P
                 </span>
               );
             }
+
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={close}
-                className={`${styles.navLink} ${isActive(item.href) ? styles.navActive : ""}`}
+                className={`${styles.navLink} ${
+                  isActive(item.href) ? styles.navActive : ""
+                }`}
               >
                 <Icon size={18} />
                 {item.label}
@@ -138,12 +155,15 @@ export default function AdminShell({ items, userName, initialMode, children }: P
 
         <div className={styles.sideFoot}>
           <div className={styles.userCard}>
-            <span className={styles.avatar}>{userName.trim().charAt(0)}</span>
+            <span className={styles.avatar}>
+              {userName.trim().charAt(0)}
+            </span>
             <div>
               <div className={styles.userName}>{userName}</div>
-              <div className={styles.userRole}>مالک سامانه</div>
+              <div className={styles.userRole}>{roleLabel}</div>
             </div>
           </div>
+
           <form action={logoutAction}>
             <button type="submit" className={styles.footBtn}>
               <LogOut size={18} />
@@ -165,6 +185,7 @@ export default function AdminShell({ items, userName, initialMode, children }: P
             >
               <Menu size={20} />
             </button>
+
             <Link href="/" className={styles.siteLink}>
               <ExternalLink size={16} />
               مشاهده سایت
