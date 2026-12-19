@@ -1,0 +1,382 @@
+{
+  "AdminProfile": [
+    {
+      "id": "cmxux8l4z00019gukilesnmeo",
+      "userId": "cmxux8l4w00009gukqibvjsvw",
+      "roleId": null,
+      "isOwner": true,
+      "createdAt": "2026-12-19T17:50:40.449Z"
+    },
+    {
+      "id": "cmxuy0ym1000arwukoc10wqb7",
+      "userId": "cmxuy0ylz0009rwukyjipzkjc",
+      "roleId": "cmxuy6q6h000irwukbohlipq9",
+      "isOwner": false,
+      "createdAt": "2026-12-19T18:12:44.281Z"
+    }
+  ],
+  "AdminRole": [
+    {
+      "id": "cmxuxwwkj0003rwuk2kofzfgp",
+      "name": "ادیمن پخمه",
+      "description": "ادیمن سادی ساده",
+      "permissions": [
+        "dashboard.view",
+        "gamecenters.view",
+        "gamecenters.suspend",
+        "users.view",
+        "users.block",
+        "subscriptions.view",
+        "payments.view",
+        "support.manage",
+        "audit.view"
+      ],
+      "isSystem": false,
+      "createdAt": "2026-12-19T18:09:35.011Z",
+      "updatedAt": "2026-12-19T18:09:35.011Z"
+    },
+    {
+      "id": "cmxuy6q6h000irwukbohlipq9",
+      "name": "ادمین پرو",
+      "description": "پرو",
+      "permissions": [
+        "dashboard.view",
+        "gamecenters.view",
+        "gamecenters.review",
+        "users.view",
+        "users.block",
+        "plans.manage",
+        "subscriptions.view",
+        "content.manage",
+        "support.manage"
+      ],
+      "isSystem": false,
+      "createdAt": "2026-12-19T18:17:13.289Z",
+      "updatedAt": "2026-12-19T18:17:13.289Z"
+    }
+  ],
+  "AuditLog": [
+    {
+      "id": "cmxuxai8a0002bkukgbkafqzv",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "auth.login",
+      "entity": "User",
+      "entityId": "cmxux8l4w00009gukqibvjsvw",
+      "meta": null,
+      "ip": "::1",
+      "createdAt": "2026-12-19T17:52:09.994Z"
+    },
+    {
+      "id": "cmxuxsvas0002rwukdpyuhbv2",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "auth.login",
+      "entity": "User",
+      "entityId": "cmxux8l4w00009gukqibvjsvw",
+      "meta": null,
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:06:26.740Z"
+    },
+    {
+      "id": "cmxuxwwl30004rwukcz35m08p",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "admin_role.create",
+      "entity": "AdminRole",
+      "entityId": "cmxuxwwkj0003rwuk2kofzfgp",
+      "meta": {
+        "name": "ادیمن پخمه"
+      },
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:09:35.031Z"
+    },
+    {
+      "id": "cmxuxznvp0008rwuktxk2ph1c",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "auth.login",
+      "entity": "User",
+      "entityId": "cmxux8l4w00009gukqibvjsvw",
+      "meta": null,
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:11:43.717Z"
+    },
+    {
+      "id": "cmxuy0ym7000brwukff9tazec",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "admin.create",
+      "entity": "User",
+      "entityId": "cmxuy0ylz0009rwukyjipzkjc",
+      "meta": {
+        "email": "mamad@gmail.com",
+        "roleId": "cmxuxwwkj0003rwuk2kofzfgp"
+      },
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:12:44.287Z"
+    },
+    {
+      "id": "cmxuy1ib4000erwukqb4h1nqt",
+      "actorId": "cmxuy0ylz0009rwukyjipzkjc",
+      "gameCenterId": null,
+      "action": "auth.login",
+      "entity": "User",
+      "entityId": "cmxuy0ylz0009rwukyjipzkjc",
+      "meta": null,
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:13:09.808Z"
+    },
+    {
+      "id": "cmxuy5ie7000hrwukfnrd2te1",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "auth.login",
+      "entity": "User",
+      "entityId": "cmxux8l4w00009gukqibvjsvw",
+      "meta": null,
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:16:16.543Z"
+    },
+    {
+      "id": "cmxuy6q6o000jrwukv5sfh5qe",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "admin_role.create",
+      "entity": "AdminRole",
+      "entityId": "cmxuy6q6h000irwukbohlipq9",
+      "meta": {
+        "name": "ادمین پرو"
+      },
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:17:13.296Z"
+    },
+    {
+      "id": "cmxuy74hv000krwukpsk02qpt",
+      "actorId": "cmxux8l4w00009gukqibvjsvw",
+      "gameCenterId": null,
+      "action": "admin.role.update",
+      "entity": "User",
+      "entityId": "cmxuy0ylz0009rwukyjipzkjc",
+      "meta": {
+        "roleId": "cmxuy6q6h000irwukbohlipq9"
+      },
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:17:31.843Z"
+    },
+    {
+      "id": "cmxuy885n000nrwukqa5fojde",
+      "actorId": "cmxuy0ylz0009rwukyjipzkjc",
+      "gameCenterId": null,
+      "action": "auth.login",
+      "entity": "User",
+      "entityId": "cmxuy0ylz0009rwukyjipzkjc",
+      "meta": null,
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:18:23.243Z"
+    },
+    {
+      "id": "cmxv0ogqh0002s0uk75nsgeer",
+      "actorId": "cmxv0ogpu0000s0ukdnfmqyzc",
+      "gameCenterId": null,
+      "action": "auth.register",
+      "entity": "User",
+      "entityId": "cmxv0ogpu0000s0ukdnfmqyzc",
+      "meta": {
+        "accountType": "GAMENET_OWNER"
+      },
+      "ip": "::1",
+      "createdAt": "2026-12-19T19:27:00.089Z"
+    }
+  ],
+  "BotAnswer": [],
+  "GameCenter": [],
+  "GameCenterMember": [],
+  "LoginAttempt": [
+    {
+      "id": "cmxuxai7u0000bkukkapuywkh",
+      "identifier": "44mortezalak4@gmail.com",
+      "ip": "::1",
+      "success": true,
+      "createdAt": "2026-12-19T17:52:09.978Z"
+    },
+    {
+      "id": "cmxuxsvab0000rwukjcebjhvb",
+      "identifier": "44mortezalak4@gmail.com",
+      "ip": "::1",
+      "success": true,
+      "createdAt": "2026-12-19T18:06:26.723Z"
+    },
+    {
+      "id": "cmxuxznvl0006rwuk34g054jo",
+      "identifier": "44mortezalak4@gmail.com",
+      "ip": "::1",
+      "success": true,
+      "createdAt": "2026-12-19T18:11:43.713Z"
+    },
+    {
+      "id": "cmxuy1iax000crwuktw2stf9h",
+      "identifier": "mamad@gmail.com",
+      "ip": "::1",
+      "success": true,
+      "createdAt": "2026-12-19T18:13:09.801Z"
+    },
+    {
+      "id": "cmxuy5ie2000frwukqsrh0uvk",
+      "identifier": "44mortezalak4@gmail.com",
+      "ip": "::1",
+      "success": true,
+      "createdAt": "2026-12-19T18:16:16.538Z"
+    },
+    {
+      "id": "cmxuy885i000lrwukxxozqijk",
+      "identifier": "mamad@gmail.com",
+      "ip": "::1",
+      "success": true,
+      "createdAt": "2026-12-19T18:18:23.238Z"
+    }
+  ],
+  "PasswordResetToken": [],
+  "Session": [
+    {
+      "id": "cmxuxai810001bkukoeffuain",
+      "userId": "cmxux8l4w00009gukqibvjsvw",
+      "tokenHash": "cc02949d8e5b9451292d9558ec0bb737fd5122ef1e2dd0964fd444d4a4e8a202",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T17:52:09.985Z",
+      "lastUsedAt": "2026-12-19T17:52:09.985Z",
+      "expiresAt": "2026-12-20T01:52:09.982Z",
+      "revokedAt": "2026-12-19T18:00:46.484Z"
+    },
+    {
+      "id": "cmxuxsvai0001rwuky7sti60k",
+      "userId": "cmxux8l4w00009gukqibvjsvw",
+      "tokenHash": "8a1f58588539c37afe0bdd7b2662fe64cf001e2084847d8a151559a75fc86f04",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:06:26.730Z",
+      "lastUsedAt": "2026-12-19T18:06:26.730Z",
+      "expiresAt": "2026-12-20T02:06:26.726Z",
+      "revokedAt": "2026-12-19T18:11:19.374Z"
+    },
+    {
+      "id": "cmxuxznvn0007rwukn4ydbw2k",
+      "userId": "cmxux8l4w00009gukqibvjsvw",
+      "tokenHash": "e6d46e68a02ff89873476f14efe7499223855c900e84c0ade843e6539e1753ef",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:11:43.715Z",
+      "lastUsedAt": "2026-12-19T18:11:43.715Z",
+      "expiresAt": "2026-12-20T02:11:43.714Z",
+      "revokedAt": "2026-12-19T18:12:54.116Z"
+    },
+    {
+      "id": "cmxuy1ib0000drwuk44jkl3ct",
+      "userId": "cmxuy0ylz0009rwukyjipzkjc",
+      "tokenHash": "cb6e2c113f263734584282379775317d74549a3da990796380e0de37be202887",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:13:09.804Z",
+      "lastUsedAt": "2026-12-19T18:13:09.804Z",
+      "expiresAt": "2026-12-20T02:13:09.803Z",
+      "revokedAt": "2026-12-19T18:16:14.027Z"
+    },
+    {
+      "id": "cmxuy5ie4000grwukubjbt9px",
+      "userId": "cmxux8l4w00009gukqibvjsvw",
+      "tokenHash": "3d7af623c78e542eef4c2eb8da803f546d4fb46513afd2fca338c043186cb0ed",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:16:16.540Z",
+      "lastUsedAt": "2026-12-19T18:16:16.540Z",
+      "expiresAt": "2026-12-20T02:16:16.540Z",
+      "revokedAt": "2026-12-19T18:18:07.905Z"
+    },
+    {
+      "id": "cmxuy885k000mrwuk3i26p41m",
+      "userId": "cmxuy0ylz0009rwukyjipzkjc",
+      "tokenHash": "1be70579edbf0d964a94eb1ee315ea0c724baeace872835fad6fcc572756c673",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T18:18:23.240Z",
+      "lastUsedAt": "2026-12-19T19:25:47.689Z",
+      "expiresAt": "2026-12-20T02:18:23.240Z",
+      "revokedAt": "2026-12-19T19:26:08.655Z"
+    },
+    {
+      "id": "cmxv0ogqd0001s0ukw731f9ov",
+      "userId": "cmxv0ogpu0000s0ukdnfmqyzc",
+      "tokenHash": "a5d57f0188ced0dd44af55f4a35afebf7170c04bcc16acabe7ebe6118e6d4e8f",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "ip": "::1",
+      "createdAt": "2026-12-19T19:27:00.085Z",
+      "lastUsedAt": "2026-12-19T19:27:00.085Z",
+      "expiresAt": "2027-01-18T19:27:00.069Z",
+      "revokedAt": null
+    }
+  ],
+  "Subscription": [],
+  "SubscriptionPlan": [],
+  "SupportMessage": [],
+  "SupportTicket": [],
+  "User": [
+    {
+      "id": "cmxux8l4w00009gukqibvjsvw",
+      "firstName": "مرتضی",
+      "lastName": "لک",
+      "phone": "09900242133",
+      "email": "44mortezalak4@gmail.com",
+      "passwordHash": "scrypt$16384$8$1$axMPc0R6UiUo1TJTl9vvhw==$SvIfH4+fldLUvRw4DzE1DTI/AAa6dvxAdZuPtKF9GhrMSCFSC2z9wFvP5dfgBWp147vfqWIDV+PLoVG8rayZpA==",
+      "accountType": "ADMIN",
+      "status": "ACTIVE",
+      "emailVerifiedAt": null,
+      "phoneVerifiedAt": null,
+      "lastLoginAt": "2026-12-19T18:16:16.541Z",
+      "createdAt": "2026-12-19T17:50:40.449Z",
+      "updatedAt": "2026-12-19T18:16:16.542Z"
+    },
+    {
+      "id": "cmxuy0ylz0009rwukyjipzkjc",
+      "firstName": "ممد",
+      "lastName": "طایی",
+      "phone": "09900242134",
+      "email": "mamad@gmail.com",
+      "passwordHash": "scrypt$16384$8$1$hDzxuM/g1Xp1muIymx/2kg==$f6YXe72DS1TZy5OHZ3372WH8bZGu1BFztTY8JjHkXUhCOFAlRwLEllrtrj4nWorxTuQKnbUO/foIe8xJV9dlBg==",
+      "accountType": "ADMIN",
+      "status": "ACTIVE",
+      "emailVerifiedAt": null,
+      "phoneVerifiedAt": null,
+      "lastLoginAt": "2026-12-19T18:18:23.241Z",
+      "createdAt": "2026-12-19T18:12:44.279Z",
+      "updatedAt": "2026-12-19T18:18:23.242Z"
+    },
+    {
+      "id": "cmxv0ogpu0000s0ukdnfmqyzc",
+      "firstName": "ارشک",
+      "lastName": "پپدنی",
+      "phone": "09900242135",
+      "email": "pepdan@gmail.com",
+      "passwordHash": "scrypt$16384$8$1$EfRXCsGGqE5MxQEv2MbU0A==$GznPsdxnXByIU1WUtfCTQRiv/4IKaOymL4fK7vfyzwoVC6u6PzbsYI6mRfGBLJZFXqTupUt3sAr4pc/JR6rIfA==",
+      "accountType": "GAMENET_OWNER",
+      "status": "ACTIVE",
+      "emailVerifiedAt": null,
+      "phoneVerifiedAt": null,
+      "lastLoginAt": null,
+      "createdAt": "2026-12-19T19:27:00.066Z",
+      "updatedAt": "2026-12-19T19:27:00.066Z"
+    }
+  ],
+  "_prisma_migrations": [
+    {
+      "id": "7ec7a64e-ba0b-4af1-8b6b-0a8e6c20af3d",
+      "checksum": "be00fdabfaef0944b422b5b93c518a221faf7fb3dbfc299931167dfb0dccdf6e",
+      "finished_at": "2026-12-19T17:25:01.484Z",
+      "migration_name": "20261206223114_init",
+      "logs": null,
+      "rolled_back_at": null,
+      "started_at": "2026-12-19T17:25:01.401Z",
+      "applied_steps_count": 1
+    }
+  ]
+}
