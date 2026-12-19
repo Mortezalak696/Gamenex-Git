@@ -9,7 +9,15 @@ import { prisma } from "@/lib/prisma";
 import { requireViewer } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import { cleanName, normalizeEmail, normalizePhone, toEnglishDigits } from "@/lib/validation";
-
+function isSubmitterRole(
+  value: string
+): value is "LEGAL_OWNER" | "MANAGER" | "TENANT" {
+  return (
+    value === "LEGAL_OWNER" ||
+    value === "MANAGER" ||
+    value === "TENANT"
+  );
+}
 function getValue(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
@@ -120,9 +128,9 @@ export async function createGameCenterAction(
     fieldErrors.description = "توضیحات حداکثر می‌تواند ۱۰۰۰ حرف باشد.";
   }
 
-  if (!["LEGAL_OWNER", "MANAGER", "TENANT"].includes(submitterRole)) {
-    fieldErrors.submitterRole = "نقش ثبت‌کننده معتبر نیست.";
-  }
+  if (!isSubmitterRole(submitterRole)) {
+  fieldErrors.submitterRole = "نقش ثبت‌کننده معتبر نیست.";
+}
 
   if (!["INDIVIDUAL", "COMPANY"].includes(legalOwnerType)) {
     fieldErrors.legalOwnerType = "نوع مالک قانونی معتبر نیست.";
@@ -174,7 +182,10 @@ export async function createGameCenterAction(
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors, values };
   }
-
+  const validSubmitterRole = submitterRole as
+  | "LEGAL_OWNER"
+  | "MANAGER"
+  | "TENANT";
   const ownerApprovalRequired = submitterRole !== "LEGAL_OWNER";
   const ownerApprovalStatus = ownerApprovalRequired ? "PENDING" : "NOT_REQUIRED";
   const adminReviewStatus = ownerApprovalRequired ? "NOT_SUBMITTED" : "PENDING";
@@ -216,7 +227,7 @@ export async function createGameCenterAction(
           type,
           deviceCount,
           description: description || null,
-          submitterRole,
+          submitterRole: validSubmitterRole,
           ownerApprovalStatus,
           adminReviewStatus,
           operationalStatus: "INACTIVE",
@@ -259,7 +270,7 @@ export async function createGameCenterAction(
           gameCenterId: created.id,
           submittedById: viewer.id,
           version: 1,
-          submitterRole,
+          submitterRole: validSubmitterRole,
           dataSnapshot: {
             name,
             phone,
