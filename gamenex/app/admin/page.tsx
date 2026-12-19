@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -8,7 +9,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { requireOwner } from "@/lib/owner";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import StatusBadge from "@/components/admin/StatusBadge";
 import {
@@ -47,7 +48,7 @@ function Stat({
 }
 
 export default async function AdminDashboardPage() {
-  const viewer = await requireOwner();
+  const viewer = await requireAdmin("dashboard.view");
 
   const now = new Date();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -95,10 +96,12 @@ export default async function AdminDashboardPage() {
     const date = new Date(now.getTime() - (6 - i) * 24 * 60 * 60 * 1000);
     return { key: dayKey(date), label: weekdayLabel(date), count: 0 };
   });
+
   for (const u of recent) {
     const slot = days.find((d) => d.key === dayKey(u.createdAt));
     if (slot) slot.count += 1;
   }
+
   const max = Math.max(1, ...days.map((d) => d.count));
 
   const todayLabel = new Intl.DateTimeFormat("fa-IR", {
