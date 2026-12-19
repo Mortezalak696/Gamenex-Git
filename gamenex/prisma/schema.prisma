@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../app/generated/prisma"
@@ -18,19 +19,65 @@ enum UserStatus {
   BLOCKED
 }
 
-enum GameCenterStatus {
+enum LegalOwnerType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum SubmitterRole {
+  LEGAL_OWNER
+  MANAGER
+  TENANT
+}
+
+enum GameCenterOwnerApprovalStatus {
+  NOT_REQUIRED
   PENDING
   APPROVED
   REJECTED
-  SUSPENDED
+  EXPIRED
+  CANCELED
+}
+
+enum GameCenterAdminReviewStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GameCenterOperationalStatus {
   ACTIVE
   INACTIVE
+  SUSPENDED
 }
 
 enum MemberRole {
-  OWNER
+  PANEL_OWNER
   MANAGER
   STAFF
+}
+
+enum OwnershipChangeStatus {
+  PENDING_OWNER_APPROVAL
+  PENDING_ADMIN_REVIEW
+  APPROVED
+  REJECTED
+  CANCELED
+}
+
+enum OwnerApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELED
+}
+
+enum DocumentReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum SubscriptionStatus {
@@ -71,9 +118,16 @@ model User {
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
   memberships         GameCenterMember[]
-  createdGameCenters  GameCenter[]
-  auditLogs           AuditLog[]
+  createdGameCenters  GameCenter[] @relation("GameCenterCreator")
+  panelOwnedCenters   GameCenter[] @relation("PanelOwner")
+  applicationRevisions GameCenterApplicationRevision[]
+  uploadedDocuments   GameCenterDocument[] @relation("DocumentUploader")
+  reviewedDocuments  GameCenterDocument[] @relation("DocumentReviewer")
+  requestedOwnershipChanges GameCenterOwnershipChange[] @relation("OwnershipChangeRequester")
+  reviewedOwnershipChanges  GameCenterOwnershipChange[] @relation("OwnershipChangeReviewer")
   tickets             SupportTicket[]
+  messages            SupportMessage[] @relation("MessageAuthor")
+  auditLogs           AuditLog[]
 
   @@index([accountType])
 }
@@ -142,9 +196,9 @@ model PasswordResetToken {
 }
 
 model GameCenter {
-  id              String           @id @default(cuid())
+  id              String @id @default(cuid())
   name            String
-  ownerName       String
+  publicId        String @unique
   phone           String
   province        String
   city            String
@@ -155,20 +209,39 @@ model GameCenter {
   logoUrl         String?
   latitude        Float?
   longitude       Float?
-  status          GameCenterStatus @default(PENDING)
-  rejectionReason String?
-  reviewedAt      DateTime?
-  createdById     String
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
 
-  createdBy     User               @relation(fields: [createdById], references: [id])
-  members       GameCenterMember[]
-  subscriptions Subscription[]
-  auditLogs     AuditLog[]
+  submitterRole   SubmitterRole
+  ownerApprovalStatus GameCenterOwnerApprovalStatus @default(NOT_REQUIRED)
+  adminReviewStatus   GameCenterAdminReviewStatus   @default(NOT_SUBMITTED)
+  operationalStatus   GameCenterOperationalStatus   @default(INACTIVE)
 
-  @@index([status])
+  ownerApprovalUpdatedAt DateTime?
+  adminReviewedAt        DateTime?
+  adminRejectionReason   String?
+
+  createdById   String
+  panelOwnerId  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  createdBy User @relation("GameCenterCreator", fields: [createdById], references: [id])
+  panelOwner User @relation("PanelOwner", fields: [panelOwnerId], references: [id])
+
+  members          GameCenterMember[]
+  subscriptions    Subscription[]
+  ownershipHistory GameCenterOwnership[]
+  ownershipChanges GameCenterOwnershipChange[]
+  ownerApprovals   GameCenterOwnerApproval[]
+  documents        GameCenterDocument[]
+  applicationRevisions GameCenterApplicationRevision[]
+  publicIdReservations GameCenterPublicIdReservation[]
+  auditLogs        AuditLog[]
+
+  @@index([ownerApprovalStatus])
+  @@index([adminReviewStatus])
+  @@index([operationalStatus])
   @@index([createdById])
+  @@index([panelOwnerId])
 }
 
 model GameCenterMember {
@@ -177,12 +250,177 @@ model GameCenterMember {
   userId       String
   role         MemberRole
   createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
   gameCenter GameCenter @relation(fields: [gameCenterId], references: [id], onDelete: Cascade)
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([gameCenterId, userId])
   @@index([userId])
+  @@index([gameCenterId, role])
+}
+
+model LegalOwner {
+  id                    String         @id @default(cuid())
+  type                  LegalOwnerType
+
+  firstName             String?
+  lastName              String?
+  phone                 String?
+  email                 String?
+  nationalIdEncrypted   String?
+
+  companyName           String?
+  companyRegistrationNumber String?
+  companyNationalId     String?
+  representativeFirstName String?
+  representativeLastName  String?
+  representativeNationalIdEncrypted String?
+
+  identityVerificationStatus String?
+  identityProviderReference  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownershipHistory GameCenterOwnership[]
+  requestedChanges GameCenterOwnershipChange[] @relation("NewLegalOwner")
+  previousChanges  GameCenterOwnershipChange[] @relation("PreviousLegalOwner")
+  approvals        GameCenterOwnerApproval[]
+  documents        GameCenterDocument[]
+
+  @@index([type])
+}
+
+model GameCenterOwnership {
+  id           String   @id @default(cuid())
+  gameCenterId String
+  legalOwnerId String
+  startedAt    DateTime @default(now())
+  endedAt      DateTime?
+  createdAt    DateTime @default(now())
+
+  gameCenter GameCenter @relation(fields: [gameCenterId], references: [id])
+  legalOwner LegalOwner @relation(fields: [legalOwnerId], references: [id])
+
+  @@index([gameCenterId, endedAt])
+  @@index([legalOwnerId])
+}
+
+model GameCenterOwnershipChange {
+  id           String @id @default(cuid())
+  gameCenterId String
+  previousOwnerId String?
+  newOwnerId   String
+  requestedById String
+  reviewedById  String?
+
+  status       OwnershipChangeStatus @default(PENDING_OWNER_APPROVAL)
+  reason       String?
+  rejectionReason String?
+  requestedAt  DateTime @default(now())
+  reviewedAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  gameCenter GameCenter @relation(fields: [gameCenterId], references: [id])
+  previousOwner LegalOwner? @relation("PreviousLegalOwner", fields: [previousOwnerId], references: [id])
+  newOwner LegalOwner @relation("NewLegalOwner", fields: [newOwnerId], references: [id])
+  requestedBy User @relation("OwnershipChangeRequester", fields: [requestedById], references: [id])
+  reviewedBy User? @relation("OwnershipChangeReviewer", fields: [reviewedById], references: [id])
+
+  approval GameCenterOwnerApproval?
+  documents GameCenterDocument[]
+
+  @@index([gameCenterId, status])
+  @@index([newOwnerId])
+}
+
+model GameCenterOwnerApproval {
+  id                String @id @default(cuid())
+  gameCenterId      String
+  legalOwnerId      String
+  ownershipChangeId String? @unique
+
+  tokenHash         String @unique
+  status            OwnerApprovalStatus @default(PENDING)
+  expiresAt         DateTime
+  respondedAt       DateTime?
+  rejectionReason   String?
+  createdAt         DateTime @default(now())
+
+  gameCenter GameCenter @relation(fields: [gameCenterId], references: [id])
+  legalOwner LegalOwner @relation(fields: [legalOwnerId], references: [id])
+  ownershipChange GameCenterOwnershipChange? @relation(fields: [ownershipChangeId], references: [id])
+
+  @@index([gameCenterId, status])
+  @@index([legalOwnerId])
+  @@index([expiresAt])
+}
+
+model GameCenterDocument {
+  id                String @id @default(cuid())
+  gameCenterId      String
+  legalOwnerId      String?
+  ownershipChangeId String?
+
+  documentType      String
+  fileUrl           String
+  reviewStatus      DocumentReviewStatus @default(PENDING)
+  rejectionReason   String?
+
+  uploadedById      String
+  reviewedById      String?
+  uploadedAt        DateTime @default(now())
+  reviewedAt        DateTime?
+
+  gameCenter GameCenter @relation(fields: [gameCenterId], references: [id])
+  legalOwner LegalOwner? @relation(fields: [legalOwnerId], references: [id])
+  ownershipChange GameCenterOwnershipChange? @relation(fields: [ownershipChangeId], references: [id])
+
+  uploadedBy User @relation("DocumentUploader", fields: [uploadedById], references: [id])
+  reviewedBy User? @relation("DocumentReviewer", fields: [reviewedById], references: [id])
+
+  @@index([gameCenterId, reviewStatus])
+  @@index([legalOwnerId])
+  @@index([ownershipChangeId])
+}
+
+model GameCenterApplicationRevision {
+  id           String @id @default(cuid())
+  gameCenterId String
+  submittedById String
+
+  version      Int
+  submitterRole SubmitterRole
+  dataSnapshot Json
+
+  ownerApprovalStatus GameCenterOwnerApprovalStatus
+  adminReviewStatus   GameCenterAdminReviewStatus
+
+  ownerRejectionReason String?
+  adminRejectionReason String?
+
+  submittedAt DateTime @default(now())
+
+  gameCenter GameCenter @relation(fields: [gameCenterId], references: [id])
+  submittedBy User @relation(fields: [submittedById], references: [id])
+
+  @@unique([gameCenterId, version])
+  @@index([gameCenterId, submittedAt])
+}
+
+model GameCenterPublicIdReservation {
+  id           String @id @default(cuid())
+  gameCenterId String
+  publicId     String @unique
+  reservedUntil DateTime
+  createdAt    DateTime @default(now())
+
+  gameCenter GameCenter @relation(fields: [gameCenterId], references: [id], onDelete: Cascade)
+
+  @@index([gameCenterId])
+  @@index([reservedUntil])
 }
 
 model SubscriptionPlan {
@@ -261,6 +499,7 @@ model SupportMessage {
   createdAt DateTime      @default(now())
 
   ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User? @relation("MessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([ticketId, createdAt])
 }
