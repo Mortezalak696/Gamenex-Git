@@ -7,112 +7,128 @@ import {
   rejectGameCenterAction,
   setGameCenterStatusAction,
 } from "@/lib/actions/admin";
-import { initialAdminState, type AdminFormState } from "@/lib/admin-types";
-import SubmitButton from "./SubmitButton";
-import styles from "./admin.module.css";
+import { initialAdminState } from "@/lib/admin-types";
+import SubmitButton from "@/components/admin/SubmitButton";
 
 type Props = {
   id: string;
-  status: string;
-  canReview?: boolean;
-  canSuspend?: boolean;
+  adminReviewStatus: string;
+  ownerApprovalStatus: string;
+  operationalStatus: string;
+  canReview: boolean;
+  canSuspend: boolean;
 };
 
 export default function ReviewActions({
   id,
-  status,
-  canReview = true,
-  canSuspend = true,
+  adminReviewStatus,
+  ownerApprovalStatus,
+  operationalStatus,
+  canReview,
+  canSuspend,
 }: Props) {
-  const [state, rejectAction] = useActionState<AdminFormState, FormData>(
+  const [rejectState, rejectAction] = useActionState(
     rejectGameCenterAction,
     initialAdminState
   );
 
-  const showApprove =
-    canReview && (status === "PENDING" || status === "REJECTED");
+  const ownerApproved =
+    ownerApprovalStatus === "NOT_REQUIRED" ||
+    ownerApprovalStatus === "APPROVED";
 
-  const showReject = canReview && status === "PENDING";
+  const canDecide =
+    canReview &&
+    adminReviewStatus === "PENDING" &&
+    ownerApproved;
 
   const showSuspend =
-    canSuspend && ["APPROVED", "ACTIVE", "INACTIVE"].includes(status);
+    canSuspend &&
+    adminReviewStatus === "APPROVED" &&
+    operationalStatus !== "SUSPENDED";
 
-  const showUnsuspend = canSuspend && status === "SUSPENDED";
-
-  if (!showApprove && !showReject && !showSuspend && !showUnsuspend) {
-    return <p className={styles.empty}>عملیاتی برای این وضعیت وجود ندارد.</p>;
-  }
+  const showUnsuspend =
+    canSuspend &&
+    adminReviewStatus === "APPROVED" &&
+    operationalStatus === "SUSPENDED";
 
   return (
-    <div className={styles.form}>
-      {state.error && (
-        <div className={`${styles.alert} ${styles.alertError}`}>
-          {state.error}
+    <section className="panel">
+      <h2>اقدامات مدیریتی</h2>
+
+      {adminReviewStatus === "PENDING" && !ownerApproved && (
+        <p className="alert">
+          درخواست در انتظار تأیید مالک قانونی است. پس از تأیید مالک، امکان بررسی
+          توسط مدیر فراهم می‌شود.
+        </p>
+      )}
+
+      {adminReviewStatus === "PENDING" && canDecide && (
+        <div className="actions">
+          <form action={approveGameCenterAction}>
+            <input type="hidden" name="id" value={id} />
+            <SubmitButton>تأیید درخواست</SubmitButton>
+          </form>
         </div>
       )}
 
-      {state.ok && (
-        <div className={`${styles.alert} ${styles.alertOk}`}>
-          {state.ok}
-        </div>
-      )}
-
-      <div className={styles.actions}>
-        {showApprove && (
-          <form action={approveGameCenterAction} className={styles.inlineForm}>
-            <input type="hidden" name="id" value={id} />
-            <SubmitButton className="btn btn-primary">
-              تأیید گیم‌نت
-            </SubmitButton>
-          </form>
-        )}
-
-        {showSuspend && (
-          <form action={setGameCenterStatusAction} className={styles.inlineForm}>
-            <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="status" value="SUSPENDED" />
-            <SubmitButton className={`btn ${styles.btnDanger}`}>
-              تعلیق گیم‌نت
-            </SubmitButton>
-          </form>
-        )}
-
-        {showUnsuspend && (
-          <form action={setGameCenterStatusAction} className={styles.inlineForm}>
-            <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="status" value="APPROVED" />
-            <SubmitButton className="btn btn-primary">
-              رفع تعلیق
-            </SubmitButton>
-          </form>
-        )}
-      </div>
-
-      {showReject && (
-        <form action={rejectAction} className={styles.form}>
+      {canDecide && (
+        <form action={rejectAction} className="form">
           <input type="hidden" name="id" value={id} />
 
-          <div className={styles.field}>
-            <label htmlFor="reason" className={styles.label}>
-              دلیل رد
+          <div className="field">
+            <label className="label" htmlFor="rejectionReason">
+              دلیل رد درخواست
             </label>
             <textarea
-              id="reason"
+              className="textarea"
+              id="rejectionReason"
               name="reason"
-              className={styles.textarea}
-              required
               minLength={5}
               maxLength={500}
+              required
+              placeholder="دلیل رد درخواست را بنویسید"
             />
           </div>
 
-          <div>
-            <SubmitButton className={`btn ${styles.btnDanger}`}>
-              رد درخواست
-            </SubmitButton>
+          {rejectState.error && (
+            <p className="alert alertError">{rejectState.error}</p>
+          )}
+
+          {rejectState.ok && (
+            <p className="alert alertOk">{rejectState.ok}</p>
+          )}
+
+          <div className="actions">
+            <SubmitButton className="btnDanger">رد درخواست</SubmitButton>
           </div>
         </form>
       )}
-    </div>
+
+      {adminReviewStatus === "REJECTED" && (
+        <p className="empty">
+          این درخواست رد شده است. متقاضی باید نسخه اصلاح‌شده را دوباره ارسال کند.
+        </p>
+      )}
+
+      {adminReviewStatus === "APPROVED" && (
+        <div className="actions">
+          {showSuspend && (
+            <form action={setGameCenterStatusAction}>
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="status" value="SUSPENDED" />
+              <SubmitButton className="btnDanger">تعلیق مجموعه</SubmitButton>
+            </form>
+          )}
+
+          {showUnsuspend && (
+            <form action={setGameCenterStatusAction}>
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="status" value="INACTIVE" />
+              <SubmitButton>رفع تعلیق</SubmitButton>
+            </form>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

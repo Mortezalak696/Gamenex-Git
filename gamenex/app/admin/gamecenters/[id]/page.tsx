@@ -1,33 +1,95 @@
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
 import StatusBadge from "@/components/admin/StatusBadge";
 import ReviewActions from "@/components/admin/ReviewActions";
-import {
-  ACCOUNT_TYPE_LABEL,
-  auditLabel,
-  formatDateTime,
-  formatNumber,
-  gameCenterStatus,
-} from "@/lib/format";
-import styles from "@/components/admin/admin.module.css";
 
-type Props = { params: Promise<{ id: string }> };
+type PageProps = {
+  params: Promise<{ id: string }>;
+};
 
-export default async function GameCenterDetailPage({ params }: Props) {
+const REVIEW_LABELS: Record<string, string> = {
+  NOT_SUBMITTED: "ارسال نشده",
+  PENDING: "در انتظار بررسی",
+  APPROVED: "تأیید شده",
+  REJECTED: "رد شده",
+};
+
+const OWNER_LABELS: Record<string, string> = {
+  NOT_REQUIRED: "نیازی به تأیید ندارد",
+  PENDING: "در انتظار تأیید مالک",
+  APPROVED: "تأیید شده",
+  REJECTED: "رد شده",
+  EXPIRED: "منقضی شده",
+  CANCELED: "لغو شده",
+};
+
+const OPERATION_LABELS: Record<string, string> = {
+  ACTIVE: "فعال",
+  INACTIVE: "غیرفعال",
+  SUSPENDED: "تعلیق شده",
+};
+
+function reviewTone(status: string) {
+  if (status === "APPROVED") return "ok";
+  if (status === "REJECTED") return "danger";
+  if (status === "PENDING") return "info";
+  return "muted";
+}
+
+function ownerTone(status: string) {
+  if (status === "APPROVED" || status === "NOT_REQUIRED") return "ok";
+  if (status === "REJECTED" || status === "EXPIRED") return "danger";
+  if (status === "PENDING") return "info";
+  return "muted";
+}
+
+function operationTone(status: string) {
+  if (status === "ACTIVE") return "ok";
+  if (status === "SUSPENDED") return "danger";
+  return "muted";
+}
+
+function formatDate(value: Date | null | undefined) {
+  if (!value) return "—";
+  return new Intl.DateTimeFormat("fa-IR", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(value);
+}
+
+function formatNumber(value: number | null | undefined) {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat("fa-IR").format(value);
+}
+
+function InfoRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="kvRow">
+      <span className="kvLabel">{label}</span>
+      <span className="kvValue">{children}</span>
+    </div>
+  );
+}
+
+export default async function GameCenterDetailsPage({ params }: PageProps) {
   const viewer = await requireAdmin("gamecenters.view");
   const { id } = await params;
-
-  const canViewAudit = viewer.permissions.includes("audit.view");
-  const canViewSubscriptions = viewer.permissions.includes("subscriptions.view");
 
   const center = await prisma.gameCenter.findUnique({
     where: { id },
     include: {
       createdBy: {
         select: {
+          id: true,
           firstName: true,
           lastName: true,
           phone: true,
@@ -35,11 +97,35 @@ export default async function GameCenterDetailPage({ params }: Props) {
           accountType: true,
         },
       },
-      subscriptions: {
+      ownershipHistory: {
+        where: { endedAt: null },
+        take: 1,
+        include: {
+          legalOwner: true,
+        },
+      },
+      ownerApprovals: {
         orderBy: { createdAt: "desc" },
         take: 1,
         include: {
-          plan: { select: { name: true } },
+          legalOwner: true,
+        },
+      },
+      subscriptions: {
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      },
+      auditLogs: {
+        orderBy: { createdAt: "desc" },
+        take: 20,
+        include: {
+          actor: {
+            select: {
+              firstName: true,
+              lastName: true,
+              phone: true,
+            },
+          },
         },
       },
     },
@@ -47,183 +133,209 @@ export default async function GameCenterDetailPage({ params }: Props) {
 
   if (!center) notFound();
 
-  const logs = canViewAudit
-    ? await prisma.auditLog.findMany({
-        where: { gameCenterId: id },
-        orderBy: { createdAt: "desc" },
-        take: 10,
-        include: {
-          actor: {
-            select: { firstName: true, lastName: true },
-          },
-        },
-      })
-    : [];
+  const legalOwner = center.ownershipHistory[0]?.legalOwner;
+  const latestApproval = center.ownerApprovals[0];
 
-  const st = gameCenterStatus(center.status);
-  const sub = canViewSubscriptions ? center.subscriptions[0] : null;
+  const canReview = viewer.permissions.includes("gamecenters.review");
+  const canSuspend = viewer.permissions.includes("gamecenters.suspend");
+  const canViewAudit = viewer.permissions.includes("audit.view");
+  const canViewSubscriptions = viewer.permissions.includes("subscriptions.view");
 
-  const rows: [string, React.ReactNode][] = [
-    ["نام گیم‌نت", center.name],
-    ["نام مالک یا مسئول", center.ownerName],
-    [
-      "تلفن",
-      <span key="phone" className={styles.ltr}>
-        {center.phone}
-      </span>,
-    ],
-    ["استان و شهر", `${center.province}، ${center.city}`],
-    ["آدرس", center.address],
-    ["نوع مجموعه", center.type],
-    ["تعداد دستگاه‌ها", formatNumber(center.deviceCount)],
-    ["توضیحات", center.description ?? "—"],
-    ["تاریخ ثبت", formatDateTime(center.createdAt)],
-    [
-      "تاریخ آخرین بررسی",
-      center.reviewedAt
-        ? formatDateTime(center.reviewedAt)
-        : "—",
-    ],
-  ];
+  const ownerName =
+    legalOwner?.type === "COMPANY"
+      ? legalOwner.companyName || "—"
+      : [legalOwner?.firstName, legalOwner?.lastName].filter(Boolean).join(" ") ||
+        "—";
 
-  if (canViewSubscriptions) {
-    rows.push([
-      "اشتراک",
-      sub
-        ? `${sub.plan.name} (${sub.status})`
-        : "اشتراکی ثبت نشده است",
-    ]);
-  }
+  const auditLabels: Record<string, string> = {
+    "gamecenter.approve": "تأیید درخواست مجموعه",
+    "gamecenter.reject": "رد درخواست مجموعه",
+    "gamecenter.suspend": "تعلیق مجموعه",
+    "gamecenter.unsuspend": "رفع تعلیق مجموعه",
+  };
 
   return (
-    <div className={styles.page}>
-      <div className={styles.pageHead}>
+    <div className="page">
+      <header className="pageHead">
         <div>
-          <h1 className={styles.pageTitle}>{center.name}</h1>
-          <p className={styles.pageDesc}>
-            <Link
-              href="/admin/gamecenters"
-              className={styles.panelLink}
-            >
-              بازگشت به فهرست
-            </Link>
+          <h1 className="pageTitle">{center.name}</h1>
+          <p className="pageDesc">
+            شناسه عمومی: <span className="ltr">{center.publicId}</span>
           </p>
         </div>
-        <StatusBadge label={st.label} tone={st.tone} />
-      </div>
+      </header>
 
-      <div className={styles.grid2}>
-        <section className={styles.panel}>
-          <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>اطلاعات گیم‌نت</h2>
+      <section className="panel">
+        <h2>وضعیت درخواست</h2>
+
+        <div className="actions">
+          <div>
+            <span className="kvLabel">بررسی مدیر</span>
+            <StatusBadge
+              label={REVIEW_LABELS[center.adminReviewStatus] || center.adminReviewStatus}
+              tone={reviewTone(center.adminReviewStatus)}
+            />
           </div>
 
-          <dl className={styles.kv}>
-            {rows.map(([label, value]) => (
-              <div key={label} className={styles.kvRow}>
-                <dt className={styles.kvLabel}>{label}</dt>
-                <dd className={styles.kvValue}>{value}</dd>
-              </div>
-            ))}
-
-            {center.rejectionReason && (
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>دلیل رد</dt>
-                <dd className={styles.kvValue}>
-                  {center.rejectionReason}
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
-
-        <div className={styles.page}>
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>ثبت‌کننده</h2>
-            </div>
-
-            <dl className={styles.kv}>
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>نام</dt>
-                <dd className={styles.kvValue}>
-                  {center.createdBy.firstName}{" "}
-                  {center.createdBy.lastName}
-                </dd>
-              </div>
-
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>نوع حساب</dt>
-                <dd className={styles.kvValue}>
-                  {ACCOUNT_TYPE_LABEL[center.createdBy.accountType]}
-                </dd>
-              </div>
-
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>موبایل</dt>
-                <dd className={`${styles.kvValue} ${styles.ltr}`}>
-                  {center.createdBy.phone}
-                </dd>
-              </div>
-
-              <div className={styles.kvRow}>
-                <dt className={styles.kvLabel}>ایمیل</dt>
-                <dd className={`${styles.kvValue} ${styles.ltr}`}>
-                  {center.createdBy.email}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>عملیات</h2>
-            </div>
-
-            <ReviewActions
-              id={center.id}
-              status={center.status}
-              canReview={viewer.permissions.includes("gamecenters.review")}
-              canSuspend={viewer.permissions.includes("gamecenters.suspend")}
+          <div>
+            <span className="kvLabel">تأیید مالک قانونی</span>
+            <StatusBadge
+              label={OWNER_LABELS[center.ownerApprovalStatus] || center.ownerApprovalStatus}
+              tone={ownerTone(center.ownerApprovalStatus)}
             />
-          </section>
+          </div>
 
-          {canViewAudit && (
-            <section className={styles.panel}>
-              <div className={styles.panelHead}>
-                <h2 className={styles.panelTitle}>تاریخچه</h2>
-              </div>
-
-              {logs.length === 0 ? (
-                <div className={styles.empty}>
-                  رخدادی ثبت نشده است.
-                </div>
-              ) : (
-                <ul className={styles.list}>
-                  {logs.map((l) => (
-                    <li key={l.id} className={styles.listItem}>
-                      <div>
-                        <div className={styles.listMain}>
-                          {auditLabel(l.action)}
-                        </div>
-                        <div className={styles.listSub}>
-                          {l.actor
-                            ? `${l.actor.firstName} ${l.actor.lastName}`
-                            : "سیستم"}
-                        </div>
-                      </div>
-
-                      <span className={styles.listSub}>
-                        {formatDateTime(l.createdAt)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
+          <div>
+            <span className="kvLabel">وضعیت عملیاتی</span>
+            <StatusBadge
+              label={OPERATION_LABELS[center.operationalStatus] || center.operationalStatus}
+              tone={operationTone(center.operationalStatus)}
+            />
+          </div>
         </div>
-      </div>
+
+        <InfoRow label="نقش ثبت‌کننده">{center.submitterRole}</InfoRow>
+        <InfoRow label="تاریخ ثبت">{formatDate(center.createdAt)}</InfoRow>
+        <InfoRow label="آخرین بررسی مدیر">
+          {formatDate(center.adminReviewedAt)}
+        </InfoRow>
+        <InfoRow label="آخرین تغییر تأیید مالک">
+          {formatDate(center.ownerApprovalUpdatedAt)}
+        </InfoRow>
+
+        {center.adminRejectionReason && (
+          <p className="alert alertError">
+            دلیل رد مدیر: {center.adminRejectionReason}
+          </p>
+        )}
+
+        {latestApproval?.rejectionReason && (
+          <p className="alert alertError">
+            دلیل رد مالک قانونی: {latestApproval.rejectionReason}
+          </p>
+        )}
+      </section>
+
+      <ReviewActions
+        id={center.id}
+        adminReviewStatus={center.adminReviewStatus}
+        ownerApprovalStatus={center.ownerApprovalStatus}
+        operationalStatus={center.operationalStatus}
+        canReview={canReview}
+        canSuspend={canSuspend}
+      />
+
+      <section className="panel">
+        <h2>اطلاعات مجموعه</h2>
+        <InfoRow label="نام مجموعه">{center.name}</InfoRow>
+        <InfoRow label="شماره تماس">{center.phone}</InfoRow>
+        <InfoRow label="استان">{center.province}</InfoRow>
+        <InfoRow label="شهر">{center.city}</InfoRow>
+        <InfoRow label="نشانی">{center.address}</InfoRow>
+        <InfoRow label="نوع مجموعه">{center.type}</InfoRow>
+        <InfoRow label="تعداد دستگاه">{formatNumber(center.deviceCount)}</InfoRow>
+        <InfoRow label="توضیحات">{center.description || "—"}</InfoRow>
+      </section>
+
+      <section className="panel">
+        <h2>مالک قانونی</h2>
+
+        {legalOwner ? (
+          <>
+            <InfoRow label="نوع مالک">
+              {legalOwner.type === "COMPANY" ? "شخص حقوقی" : "شخص حقیقی"}
+            </InfoRow>
+
+            {legalOwner.type === "COMPANY" ? (
+              <>
+                <InfoRow label="نام شرکت">
+                  {legalOwner.companyName || "—"}
+                </InfoRow>
+                <InfoRow label="شماره ثبت">
+                  {legalOwner.companyRegistrationNumber|| "—"}
+                </InfoRow>
+                <InfoRow label="نام نماینده">
+                  {[
+                    legalOwner.representativeFirstName,
+                    legalOwner.representativeLastName,
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || "—"}
+                </InfoRow>
+              </>
+            ) : (
+              <InfoRow label="نام و نام خانوادگی">{ownerName}</InfoRow>
+            )}
+
+            <InfoRow label="شماره تماس مالک">
+              {legalOwner.phone || "—"}
+            </InfoRow>
+            <InfoRow label="ایمیل مالک">{legalOwner.email || "—"}</InfoRow>
+          </>
+        ) : (
+          <p className="empty">اطلاعات مالک قانونی ثبت نشده است.</p>
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>ثبت‌کننده درخواست</h2>
+        <InfoRow label="نام">
+          {center.createdBy.firstName} {center.createdBy.lastName}
+        </InfoRow>
+        <InfoRow label="شماره تماس">{center.createdBy.phone}</InfoRow>
+        <InfoRow label="ایمیل">{center.createdBy.email || "—"}</InfoRow>
+        <InfoRow label="نوع حساب">{center.createdBy.accountType}</InfoRow>
+      </section>
+
+      {canViewSubscriptions && (
+        <section className="panel">
+          <h2>اشتراک‌ها</h2>
+
+          {center.subscriptions.length ? (
+            <div className="list">
+              {center.subscriptions.map((subscription) => (
+                <div className="listItem" key={subscription.id}>
+                  <div className="listMain">
+                    <strong>{subscription.planId}</strong>
+                    <span className="listSub">
+                      {formatDate(subscription.createdAt)}
+                    </span>
+                  </div>
+                  <span>{subscription.status}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="empty">اشتراکی برای این مجموعه ثبت نشده است.</p>
+          )}
+        </section>
+      )}
+
+      {canViewAudit && (
+        <section className="panel">
+          <h2>سوابق مدیریتی</h2>
+
+          {center.auditLogs.length ? (
+            <div className="list">
+              {center.auditLogs.map((log) => (
+                <div className="listItem" key={log.id}>
+                  <div className="listMain">
+                    <strong>{auditLabels[log.action] || log.action}</strong>
+                    <span className="listSub">
+                      {log.actor
+                        ? `${log.actor.firstName} ${log.actor.lastName}`
+                        : "کاربر نامشخص"}
+                    </span>
+                  </div>
+                  <span className="listSub">{formatDate(log.createdAt)}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="empty">سابقه مدیریتی ثبت نشده است.</p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

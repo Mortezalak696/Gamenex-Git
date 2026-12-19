@@ -15,27 +15,30 @@ function refresh() {
   revalidatePath("/admin", "layout");
 }
 
-export async function approveGameCenterAction(formData: FormData): Promise<void> {
+export async function approveGameCenterAction(
+  formData: FormData
+): Promise<void> {
   const viewer = await requireAdmin("gamecenters.review");
   const id = text(formData, "id");
 
-  const center = await prisma.gameCenter.findUnique({
-    where: { id },
-    select: { status: true },
-  });
+  if (!id) return;
 
-  if (!center || (center.status !== "PENDING" && center.status !== "REJECTED")) {
-    return;
-  }
-
-  await prisma.gameCenter.update({
-    where: { id },
+  const result = await prisma.gameCenter.updateMany({
+    where: {
+      id,
+      adminReviewStatus: "PENDING",
+      ownerApprovalStatus: {
+        in: ["NOT_REQUIRED", "APPROVED"],
+      },
+    },
     data: {
-      status: "APPROVED",
-      rejectionReason: null,
-      reviewedAt: new Date(),
+      adminReviewStatus: "APPROVED",
+      adminRejectionReason: null,
+      adminReviewedAt: new Date(),
     },
   });
+
+  if (result.count === 0) return;
 
   await writeAudit({
     actorId: viewer.id,
@@ -56,31 +59,38 @@ export async function rejectGameCenterAction(
   const id = text(formData, "id");
   const reason = text(formData, "reason");
 
+  if (!id) {
+    return { error: "شناسه گیم‌نت معتبر نیست." };
+  }
+
   if (reason.length < 5) {
-    return { error: "دلیل رد را حداقل ۵ حرف بنویسید." };
+    return { error: "دلیل رد باید حداقل ۵ حرف باشد." };
   }
 
   if (reason.length > 500) {
-    return { error: "دلیل رد حداکثر ۵۰۰ حرف می‌تواند باشد." };
+    return { error: "دلیل رد حداکثر می‌تواند ۵۰۰ حرف باشد." };
   }
 
-  const center = await prisma.gameCenter.findUnique({
-    where: { id },
-    select: { status: true },
-  });
-
-  if (!center || center.status !== "PENDING") {
-    return { error: "فقط درخواست‌های در انتظار بررسی را می‌توان رد کرد." };
-  }
-
-  await prisma.gameCenter.update({
-    where: { id },
+  const result = await prisma.gameCenter.updateMany({
+    where: {
+      id,
+      adminReviewStatus: "PENDING",
+      ownerApprovalStatus: {
+        in: ["NOT_REQUIRED", "APPROVED"],
+      },
+    },
     data: {
-      status: "REJECTED",
-      rejectionReason: reason,
-      reviewedAt: new Date(),
+      adminReviewStatus: "REJECTED",
+      adminRejectionReason: reason,
+      adminReviewedAt: new Date(),
     },
   });
+
+  if (result.count === 0) {
+    return {
+      error: "این درخواست در وضعیت قابل بررسی نیست یا تأیید مالک قانونی هنوز انجام نشده است.",
+    };
+  }
 
   await writeAudit({
     actorId: viewer.id,
@@ -93,44 +103,58 @@ export async function rejectGameCenterAction(
 
   refresh();
 
-  return { ok: "درخواست رد شد." };
+  return { ok: "درخواست گیم‌نت رد شد." };
 }
 
-export async function setGameCenterStatusAction(formData: FormData): Promise<void> {
+export async function setGameCenterStatusAction(
+  formData: FormData
+): Promise<void> {
   const viewer = await requireAdmin("gamecenters.suspend");
   const id = text(formData, "id");
   const target = text(formData, "status");
 
-  if (target !== "SUSPENDED" && target !== "APPROVED") {
+  if (!id || (target !== "SUSPENDED" && target !== "INACTIVE")) {
     return;
   }
 
   const center = await prisma.gameCenter.findUnique({
     where: { id },
-    select: { status: true },
+    select: {
+      adminReviewStatus: true,
+      operationalStatus: true,
+    },
   });
 
-  if (!center) {
+  if (!center || center.adminReviewStatus !== "APPROVED") {
     return;
   }
 
   if (target === "SUSPENDED") {
-    if (!["APPROVED", "ACTIVE", "INACTIVE"].includes(center.status)) {
-      return;
-    }
-  } else if (center.status !== "SUSPENDED") {
-    return;
+    if (center.operationalStatus === "SUSPENDED") return;
+  } else {
+    if (center.operationalStatus !== "SUSPENDED") return;
   }
 
-  await prisma.gameCenter.update({
-    where: { id },
-    data: { status: target },
+  const result = await prisma.gameCenter.updateMany({
+    where: {
+      id,
+      adminReviewStatus: "APPROVED",
+      operationalStatus: center.operationalStatus,
+    },
+    data: {
+      operationalStatus: target,
+    },
   });
+
+  if (result.count === 0) return;
 
   await writeAudit({
     actorId: viewer.id,
     gameCenterId: id,
-    action: target === "SUSPENDED" ? "gamecenter.suspend" : "gamecenter.unsuspend",
+    action:
+      target === "SUSPENDED"
+        ? "gamecenter.suspend"
+        : "gamecenter.unsuspend",
     entity: "GameCenter",
     entityId: id,
   });
@@ -138,16 +162,18 @@ export async function setGameCenterStatusAction(formData: FormData): Promise<voi
   refresh();
 }
 
-export async function setUserStatusAction(formData: FormData): Promise<void> {
+export async function setUserStatusAction(
+  formData: FormData
+): Promise<void> {
   const viewer = await requireAdmin("users.block");
   const userId = text(formData, "userId");
   const status = text(formData, "status");
 
-  if (status !== "ACTIVE" && status !== "BLOCKED") {
-    return;
-  }
-
-  if (userId === viewer.id) {
+  if (
+    !userId ||
+    (status !== "ACTIVE" && status !== "BLOCKED") ||
+    userId === viewer.id
+  ) {
     return;
   }
 

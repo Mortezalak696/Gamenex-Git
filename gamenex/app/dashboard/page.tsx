@@ -7,9 +7,57 @@ import { logoutAction } from "@/lib/actions/auth";
 import { prisma } from "@/lib/prisma";
 import { getPrefs } from "@/lib/prefs-server";
 import { authDict } from "@/lib/i18n-auth";
-import { formatDateTime, formatNumber, gameCenterStatus } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
+import StatusBadge from "@/components/admin/StatusBadge";
 import styles from "@/components/shared/SimplePage.module.css";
 import cards from "@/components/dashboard/GameCenterCards.module.css";
+
+const ADMIN_REVIEW_LABELS: Record<string, string> = {
+  NOT_SUBMITTED: "ارسال نشده",
+  PENDING: "در انتظار بررسی مدیر",
+  APPROVED: "تأیید مدیر",
+  REJECTED: "رد شده توسط مدیر",
+};
+
+const OWNER_APPROVAL_LABELS: Record<string, string> = {
+  NOT_REQUIRED: "نیازی به تأیید مالک نیست",
+  PENDING: "در انتظار تأیید مالک قانونی",
+  APPROVED: "تأیید مالک قانونی",
+  REJECTED: "رد شده توسط مالک قانونی",
+  EXPIRED: "مهلت تأیید تمام شده",
+  CANCELED: "درخواست تأیید لغو شده",
+};
+
+const OPERATIONAL_LABELS: Record<string, string> = {
+  ACTIVE: "فعال",
+  INACTIVE: "غیرفعال",
+  SUSPENDED: "تعلیق شده",
+};
+
+function getTone(status: string) {
+  if (
+    status === "APPROVED" ||
+    status === "ACTIVE" ||
+    status === "NOT_REQUIRED"
+  ) {
+    return "ok" as const;
+  }
+
+  if (
+    status === "REJECTED" ||
+    status === "SUSPENDED" ||
+    status === "CANCELED" ||
+    status === "EXPIRED"
+  ) {
+    return "danger" as const;
+  }
+
+  if (status === "PENDING") {
+    return "info" as const;
+  }
+
+  return "muted" as const;
+}
 
 export default async function DashboardPage() {
   const viewer = await requireViewer();
@@ -31,6 +79,20 @@ export default async function DashboardPage() {
               orderBy: { createdAt: "desc" },
               take: 1,
               include: { plan: true },
+            },
+            ownershipHistory: {
+              where: { endedAt: null },
+              take: 1,
+              include: {
+                legalOwner: {
+                  select: {
+                    type: true,
+                    firstName: true,
+                    lastName: true,
+                    companyName: true,
+                  },
+                },
+              },
             },
           },
         })
@@ -74,24 +136,27 @@ export default async function DashboardPage() {
             ) : (
               <div className={cards.list}>
                 {centers.map((center) => {
-                  const status = gameCenterStatus(center.status);
                   const latestSubscription = center.subscriptions[0];
+                  const currentOwnership = center.ownershipHistory[0];
+                  const legalOwner = currentOwnership?.legalOwner;
 
                   return (
                     <article key={center.id} className={cards.card}>
                       <div className={cards.cardHead}>
                         <h3 className={cards.name}>{center.name}</h3>
-                        <span
-                          className={`${cards.status} ${
-                            cards[status.tone] ?? cards.muted
-                          }`}
-                        >
-                          {status.label}
-                        </span>
+                        <StatusBadge
+                          label={
+                            OPERATIONAL_LABELS[center.operationalStatus] ??
+                            center.operationalStatus
+                          }
+                          tone={getTone(center.operationalStatus)}
+                        />
                       </div>
 
                       <div className={cards.meta}>
-                        <span>{center.province}، {center.city}</span>
+                        <span>
+                          {center.province}، {center.city}
+                        </span>
                         <span>
                           {formatNumber(center.deviceCount)} دستگاه
                         </span>
@@ -100,9 +165,34 @@ export default async function DashboardPage() {
                         </span>
                       </div>
 
-                      {center.rejectionReason && (
+                      <div className={cards.meta}>
+                        <span>
+                          بررسی مدیر:{" "}
+                          {ADMIN_REVIEW_LABELS[center.adminReviewStatus] ??
+                            center.adminReviewStatus}
+                        </span>
+                      </div>
+
+                      <div className={cards.meta}>
+                        <span>
+                          تأیید مالک:{" "}
+                          {OWNER_APPROVAL_LABELS[center.ownerApprovalStatus] ??
+                            center.ownerApprovalStatus}
+                        </span>
+                      </div>
+
+                      {legalOwner && (
+                        <p className={styles.muted}>
+                          مالک قانونی:{" "}
+                          {legalOwner.type === "COMPANY"
+                            ? legalOwner.companyName
+                            : `${legalOwner.firstName ?? ""} ${legalOwner.lastName ?? ""}`}
+                        </p>
+                      )}
+
+                      {center.adminRejectionReason && (
                         <p className={cards.reason}>
-                          دلیل رد درخواست: {center.rejectionReason}
+                          دلیل رد توسط مدیر: {center.adminRejectionReason}
                         </p>
                       )}
 

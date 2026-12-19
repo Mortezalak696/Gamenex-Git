@@ -82,7 +82,9 @@ export default async function AdminDashboardPage() {
       : Promise.resolve(0),
 
     canViewCenters
-      ? prisma.gameCenter.count({ where: { status: "PENDING" } })
+      ? prisma.gameCenter.count({
+          where: { adminReviewStatus: "PENDING" },
+        })
       : Promise.resolve(0),
 
     canViewSubscriptions
@@ -116,7 +118,7 @@ export default async function AdminDashboardPage() {
 
     canViewCenters
       ? prisma.gameCenter.findMany({
-          where: { status: "PENDING" },
+          where: { adminReviewStatus: "PENDING" },
           orderBy: { createdAt: "asc" },
           take: 5,
           select: {
