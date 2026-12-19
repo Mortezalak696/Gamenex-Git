@@ -1,5 +1,6 @@
+
 import Link from "next/link";
-import { requireOwner } from "@/lib/owner";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import StatusBadge from "@/components/admin/StatusBadge";
 import Pager from "@/components/admin/Pager";
@@ -23,7 +24,8 @@ type Props = {
 };
 
 export default async function UsersPage({ searchParams }: Props) {
-  const viewer = await requireOwner();
+  const viewer = await requireAdmin("users.view");
+  const canManageUsers = viewer.permissions.includes("users.block");
   const sp = await searchParams;
 
   const type = TYPES.find((t) => t === sp.type);
@@ -136,7 +138,11 @@ export default async function UsersPage({ searchParams }: Props) {
             <tbody>
               {users.map((u) => {
                 const st = userStatus(u.status);
-                const canAct = u.accountType !== "ADMIN" && u.id !== viewer.id;
+                const canAct =
+                  canManageUsers &&
+                  u.accountType !== "ADMIN" &&
+                  u.id !== viewer.id;
+
                 return (
                   <tr key={u.id}>
                     <td className={styles.cellMain}>

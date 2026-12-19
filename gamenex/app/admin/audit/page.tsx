@@ -1,4 +1,5 @@
-import { requireOwner } from "@/lib/owner";
+
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Pager from "@/components/admin/Pager";
 import { auditLabel, formatDateTime } from "@/lib/format";
@@ -9,7 +10,8 @@ const PAGE_SIZE = 30;
 type Props = { searchParams: Promise<{ page?: string }> };
 
 export default async function AuditPage({ searchParams }: Props) {
-  await requireOwner();
+  await requireAdmin("audit.view");
+
   const sp = await searchParams;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
 
@@ -25,6 +27,7 @@ export default async function AuditPage({ searchParams }: Props) {
       },
     }),
   ]);
+
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -32,12 +35,16 @@ export default async function AuditPage({ searchParams }: Props) {
       <div className={styles.pageHead}>
         <div>
           <h1 className={styles.pageTitle}>گزارش فعالیت‌ها</h1>
-          <p className={styles.pageDesc}>ثبت تغییرناپذیر کارهای مهم کاربران و مدیران</p>
+          <p className={styles.pageDesc}>
+            ثبت تغییرناپذیر کارهای مهم کاربران و مدیران
+          </p>
         </div>
       </div>
 
       {logs.length === 0 ? (
-        <div className={`${styles.panel} ${styles.empty}`}>فعالیتی ثبت نشده است.</div>
+        <div className={`${styles.panel} ${styles.empty}`}>
+          فعالیتی ثبت نشده است.
+        </div>
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -55,8 +62,14 @@ export default async function AuditPage({ searchParams }: Props) {
               {logs.map((l) => (
                 <tr key={l.id}>
                   <td>{formatDateTime(l.createdAt)}</td>
-                  <td>{l.actor ? `${l.actor.firstName} ${l.actor.lastName}` : "سیستم"}</td>
-                  <td className={styles.cellMain}>{auditLabel(l.action)}</td>
+                  <td>
+                    {l.actor
+                      ? `${l.actor.firstName} ${l.actor.lastName}`
+                      : "سیستم"}
+                  </td>
+                  <td className={styles.cellMain}>
+                    {auditLabel(l.action)}
+                  </td>
                   <td>{l.gameCenter?.name ?? l.entity ?? "—"}</td>
                   <td className={styles.ltr}>{l.ip ?? "—"}</td>
                   <td className={`${styles.cellSub} ${styles.ltr}`}>
@@ -69,7 +82,12 @@ export default async function AuditPage({ searchParams }: Props) {
         </div>
       )}
 
-      <Pager basePath="/admin/audit" params={{}} page={page} pages={pages} />
+      <Pager
+        basePath="/admin/audit"
+        params={{}}
+        page={page}
+        pages={pages}
+      />
     </div>
   );
 }
