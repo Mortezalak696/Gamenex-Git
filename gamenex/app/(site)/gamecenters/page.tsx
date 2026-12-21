@@ -1,6 +1,9 @@
 
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import provinces from "@/lib/data/iran-provinces.json";
+import cities from "@/lib/data/iran-cities.json";
+import GameCenterFilters from "@/components/site/GameCenterFilters";
 import styles from "./page.module.css";
 
 type Props = {
@@ -15,14 +18,29 @@ export default async function GameCentersPage({ searchParams }: Props) {
   const params = await searchParams;
 
   const q = (params.q ?? "").trim().slice(0, 80);
-  const province = (params.province ?? "").trim();
-  const city = (params.city ?? "").trim();
+  const requestedProvince = (params.province ?? "").trim();
+  const requestedCity = (params.city ?? "").trim();
+
+  const validProvince = provinces.find(
+    (item) => item.name === requestedProvince
+  );
+
+  const validCity = validProvince
+    ? cities.find(
+        (item) =>
+          item.name === requestedCity &&
+          item.province_id === validProvince.id
+      )
+    : undefined;
+
+  const province = validProvince?.name ?? "";
+  const city = validCity?.name ?? "";
 
   const where = {
     adminReviewStatus: "APPROVED" as const,
     operationalStatus: "ACTIVE" as const,
     ...(province ? { province } : {}),
-    ...(city ? { city: { contains: city, mode: "insensitive" as const } } : {}),
+    ...(city ? { city } : {}),
     ...(q
       ? {
           OR: [
@@ -35,7 +53,7 @@ export default async function GameCentersPage({ searchParams }: Props) {
       : {}),
   };
 
-  const [centers, provinces, total] = await Promise.all([
+  const [centers, total] = await Promise.all([
     prisma.gameCenter.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -53,15 +71,6 @@ export default async function GameCentersPage({ searchParams }: Props) {
         logoUrl: true,
       },
     }),
-    prisma.gameCenter.findMany({
-      where: {
-        adminReviewStatus: "APPROVED",
-        operationalStatus: "ACTIVE",
-      },
-      distinct: ["province"],
-      orderBy: { province: "asc" },
-      select: { province: true },
-    }),
     prisma.gameCenter.count({ where }),
   ]);
 
@@ -70,10 +79,12 @@ export default async function GameCentersPage({ searchParams }: Props) {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <span className={styles.eyebrow}>GAME NEX MARKETPLACE</span>
+
           <h1>
             گیم‌نت مورد علاقه‌ات
             <span> را پیدا کن</span>
           </h1>
+
           <p>
             گیم‌نت‌های اطرافت را جست‌وجو کن، امکاناتشان را ببین و
             برای تجربه بازی بعدی آماده شو.
@@ -99,96 +110,75 @@ export default async function GameCentersPage({ searchParams }: Props) {
             <h2>گیم‌نت‌ها</h2>
             <p>گیم‌نت‌های تأییدشده و فعال در GameNex</p>
           </div>
+
           <span className={styles.resultCount}>
             {total.toLocaleString("fa-IR")} گیم‌نت
           </span>
         </div>
 
-        <form action="/gamecenters" method="get" className={styles.filters}>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="جست‌وجو..."
-            aria-label="جست‌وجو"
-          />
-
-          <select
-            name="province"
-            defaultValue={province}
-            aria-label="انتخاب استان"
-          >
-            <option value="">همه استان‌ها</option>
-            {provinces.map((item) => (
-              <option key={item.province} value={item.province}>
-                {item.province}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="text"
-            name="city"
-            defaultValue={city}
-            placeholder="شهر"
-            aria-label="شهر"
-          />
-
-          <button type="submit">اعمال فیلتر</button>
-          <Link href="/gamecenters" className={styles.reset}>
-            پاک کردن
-          </Link>
-        </form>
+        <GameCenterFilters
+          query={q}
+          selectedProvince={province}
+          selectedCity={city}
+        />
 
         {centers.length > 0 ? (
           <div className={styles.grid}>
             {centers.map((center) => (
-              <article className={styles.card} key={center.id}>
-                <div className={styles.cover}>
-                  {center.logoUrl ? (
-                    <div
-                      className={styles.logoImage}
-                      style={{
-                        backgroundImage: `url("${center.logoUrl}")`,
-                      }}
-                    />
-                  ) : (
-                    <div className={styles.logoPlaceholder}>
-                      <span>GX</span>
-                    </div>
-                  )}
-                  <span className={styles.activeBadge}>فعال</span>
-                </div>
+              <Link
+                href={`/gamecenters/${center.publicId}`}
+                className={styles.cardLink}
+                key={center.id}
+              >
+                <article className={styles.card}>
+                  <div className={styles.cover}>
+                    {center.logoUrl ? (
+                      <div
+                        className={styles.logoImage}
+                        style={{
+                          backgroundImage: `url("${center.logoUrl}")`,
+                        }}
+                      />
+                    ) : (
+                      <div className={styles.logoPlaceholder}>
+                        <span>GX</span>
+                      </div>
+                    )}
 
-                <div className={styles.cardBody}>
-                  <h3>{center.name}</h3>
-                  <p className={styles.location}>
-                    {center.province}، {center.city}
-                  </p>
+                    <span className={styles.activeBadge}>فعال</span>
+                  </div>
 
-                  {center.description && (
-                    <p className={styles.description}>
-                      {center.description}
+                  <div className={styles.cardBody}>
+                    <h3>{center.name}</h3>
+
+                    <p className={styles.location}>
+                      {center.province}، {center.city}
                     </p>
-                  )}
 
-                  <div className={styles.details}>
-                    <span>{center.type}</span>
-                    <span>
-                      {center.deviceCount.toLocaleString("fa-IR")} دستگاه
-                    </span>
-                  </div>
+                    {center.description && (
+                      <p className={styles.description}>
+                        {center.description}
+                      </p>
+                    )}
 
-                  <div className={styles.cardFooter}>
-                    <span className={styles.address}>
-                      {center.address}
-                    </span>
-                    <span className={styles.publicId}>
-                      {center.publicId}
-                    </span>
+                    <div className={styles.details}>
+                      <span>{center.type}</span>
+                      <span>
+                        {center.deviceCount.toLocaleString("fa-IR")} دستگاه
+                      </span>
+                    </div>
+
+                    <div className={styles.cardFooter}>
+                      <span className={styles.address}>
+                        {center.address}
+                      </span>
+                      <span className={styles.publicId}>
+                        {center.publicId}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </Link>
             ))}
           </div>
         ) : (

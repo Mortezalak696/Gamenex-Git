@@ -85,12 +85,13 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search button:hover,
 .filters button:hover {
   background: #b91c1c;
+  box-shadow: 0 5px 18px rgba(220, 38, 38, 0.25);
 }
 
 .content {
@@ -109,9 +110,9 @@
 
 .heading h2 {
   margin: 0.35rem 0;
+  color: var(--text);
   font-size: 2rem;
   font-weight: 900;
-  color: var(--text);
 }
 
 .heading p {
@@ -129,49 +130,66 @@
 }
 
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
+  display: grid;
+  grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(160px, 1fr)) auto auto;
+  align-items: center;
+  gap: 0.75rem;
   margin-bottom: 2rem;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--surface);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
 }
 
 .filters input,
 .filters select {
-  flex: 1 1 170px;
+  width: 100%;
   min-width: 0;
-  padding: 0.75rem 0.9rem;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   outline: none;
   color: var(--text);
-  background: var(--bg);
+  background-color: var(--bg);
   font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .filters input:focus,
 .filters select:focus {
   border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.filters select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .filters button {
+  min-height: 48px;
   padding-inline: 1.2rem;
+  white-space: nowrap;
 }
 
 .reset {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   padding-inline: 0.8rem;
+  border-radius: 10px;
   color: var(--text-muted);
   text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
 .reset:hover {
-  color: #dc2626;
+  color: #ef4444;
+  background: rgba(220, 38, 38, 0.08);
 }
 
 .grid {
@@ -180,17 +198,32 @@
   gap: 1.3rem;
 }
 
+.cardLink {
+  display: block;
+  min-width: 0;
+  border-radius: 18px;
+  outline: none;
+}
+
 .card {
+  height: 100%;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: box-shadow 0.22s ease, background 0.22s ease;
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  border-color: #dc2626;
+.cardLink:hover .card {
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(220, 38, 38, 0.2),
+    0 0 22px rgba(220, 38, 38, 0.1);
+}
+
+.cardLink:focus-visible .card {
+  outline: 2px solid #ef4444;
+  outline-offset: 3px;
 }
 
 .cover {
@@ -334,7 +367,15 @@
   text-decoration: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1050px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters input:first-child {
+    grid-column: 1 / -1;
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -368,12 +409,15 @@
   }
 
   .filters {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
-  .filters input,
-  .filters select,
-  .filters button {
+  .filters input:first-child {
+    grid-column: auto;
+  }
+
+  .filters button,
+  .reset {
     width: 100%;
   }
 }
