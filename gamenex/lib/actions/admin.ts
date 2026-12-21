@@ -114,7 +114,7 @@ export async function setGameCenterStatusAction(
   const id = text(formData, "id");
   const target = text(formData, "status");
 
-  if (!id || (target !== "SUSPENDED" && target !== "INACTIVE")) {
+  if (!id || (target !== "SUSPENDED" && target !== "ACTIVE")) {
     return;
   }
 
@@ -131,7 +131,7 @@ export async function setGameCenterStatusAction(
   }
 
   if (target === "SUSPENDED") {
-    if (center.operationalStatus === "SUSPENDED") return;
+    if (center.operationalStatus !== "ACTIVE") return;
   } else {
     if (center.operationalStatus !== "SUSPENDED") return;
   }

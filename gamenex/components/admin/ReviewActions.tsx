@@ -44,7 +44,7 @@ export default function ReviewActions({
   const showSuspend =
     canSuspend &&
     adminReviewStatus === "APPROVED" &&
-    operationalStatus !== "SUSPENDED";
+    operationalStatus === "ACTIVE";
 
   const showUnsuspend =
     canSuspend &&
@@ -123,7 +123,7 @@ export default function ReviewActions({
           {showUnsuspend && (
             <form action={setGameCenterStatusAction}>
               <input type="hidden" name="id" value={id} />
-              <input type="hidden" name="status" value="INACTIVE" />
+              <input type="hidden" name="status" value="ACTIVE" />
               <SubmitButton>رفع تعلیق</SubmitButton>
             </form>
           )}
