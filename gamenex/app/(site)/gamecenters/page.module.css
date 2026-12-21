@@ -76,7 +76,7 @@
 }
 
 .search button,
-.filters button {
+.filters > button {
   padding: 0.8rem 1.5rem;
   border: 0;
   border-radius: 11px;
@@ -89,7 +89,7 @@
 }
 
 .search button:hover,
-.filters button:hover {
+.filters > button:hover {
   background: #b91c1c;
   box-shadow: 0 5px 18px rgba(220, 38, 38, 0.25);
 }
@@ -415,8 +415,8 @@
     grid-column: auto;
   }
 
-  .filters button,
-  .reset {
+ .filters > button,
+ .reset {
     width: 100%;
   }
 }

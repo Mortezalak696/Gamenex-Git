@@ -1,7 +1,14 @@
 
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useRouter } from "next/navigation";
 import provinces from "@/lib/data/iran-provinces.json";
 import cities from "@/lib/data/iran-cities.json";
 import styles from "@/app/(site)/gamecenters/page.module.css";
@@ -71,8 +78,9 @@ function SearchableDropdown({
     );
   }, [options, search]);
 
-  const selectedLabel =
-    options.find((option) => option.value === value)?.label;
+  const selectedLabel = options.find(
+    (option) => option.value === value
+  )?.label;
 
   return (
     <div className={styles.dropdown} ref={wrapperRef}>
@@ -114,7 +122,7 @@ function SearchableDropdown({
                   type="button"
                   role="option"
                   aria-selected={value === option.value}
-                  key={option.value}
+                  key={`${option.value}-${option.label}`}
                   className={`${styles.dropdownOption} ${
                     value === option.value ? styles.dropdownSelected : ""
                   }`}
@@ -155,24 +163,35 @@ export default function GameCenterFilters({
   selectedProvince,
   selectedCity,
 }: Props) {
+  const router = useRouter();
+
   const [province, setProvince] = useState(selectedProvince);
   const [city, setCity] = useState(selectedCity);
 
+  useEffect(() => {
+    setProvince(selectedProvince);
+    setCity(selectedCity);
+  }, [selectedProvince, selectedCity]);
+
   const provinceOptions = useMemo(
-    () =>
-      provinces
+    () => [
+      { value: "", label: "همه استان‌ها" },
+      ...provinces
         .map((item) => ({
           value: item.name,
           label: item.name,
         }))
         .sort((a, b) => a.label.localeCompare(b.label, "fa")),
+    ],
     []
   );
 
   const provinceData = provinces.find((item) => item.name === province);
 
   const cityOptions = useMemo(() => {
-    if (!provinceData) return [];
+    if (!provinceData) {
+      return [{ value: "", label: "همه شهرها" }];
+    }
 
     const provinceRecords = cities.filter(
       (item) => item.province_id === provinceData.id
@@ -187,23 +206,53 @@ export default function GameCenterFilters({
       .filter((name) => {
         const baseName = name.replace(/[۰-۹٠-٩0-9]+$/u, "").trim();
 
-        if (baseName !== name && originalNames.has(baseName)) {
-          return false;
-        }
-
-        return true;
+        return !(baseName !== name && originalNames.has(baseName));
       });
 
-    return Array.from(new Set(cleanedNames))
-      .sort((a, b) => a.localeCompare(b, "fa"))
-      .map((name) => ({
-        value: name,
-        label: name,
-      }));
+    return [
+      { value: "", label: "همه شهرها" },
+      ...Array.from(new Set(cleanedNames))
+        .sort((a, b) => a.localeCompare(b, "fa"))
+        .map((name) => ({
+          value: name,
+          label: name,
+        })),
+    ];
   }, [provinceData]);
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const params = new URLSearchParams();
+
+    const searchQuery = String(formData.get("q") ?? "").trim();
+
+    if (searchQuery) params.set("q", searchQuery);
+    if (province) params.set("province", province);
+    if (city) params.set("city", city);
+
+    const queryString = params.toString();
+
+    router.push(
+      queryString ? `/gamecenters?${queryString}` : "/gamecenters",
+      { scroll: false }
+    );
+  }
+
+  function handleReset() {
+    setProvince("");
+    setCity("");
+    router.push("/gamecenters", { scroll: false });
+  }
+
   return (
-    <form action="/gamecenters" method="get" className={styles.filters}>
+    <form
+      action="/gamecenters"
+      method="get"
+      className={styles.filters}
+      onSubmit={handleSubmit}
+    >
       <input
         type="search"
         name="q"
@@ -211,9 +260,6 @@ export default function GameCenterFilters({
         placeholder="نام گیم‌نت یا عبارت موردنظر..."
         aria-label="جست‌وجو"
       />
-
-      <input type="hidden" name="province" value={province} />
-      <input type="hidden" name="city" value={city} />
 
       <SearchableDropdown
         value={province}
@@ -228,9 +274,7 @@ export default function GameCenterFilters({
 
       <SearchableDropdown
         value={city}
-        placeholder={
-          province ? "همه شهرهای استان" : "ابتدا استان را انتخاب کنید"
-        }
+        placeholder={province ? "همه شهرها" : "ابتدا استان را انتخاب کنید"}
         searchPlaceholder="جست‌وجوی شهر..."
         options={cityOptions}
         disabled={!province}
@@ -239,9 +283,13 @@ export default function GameCenterFilters({
 
       <button type="submit">اعمال فیلتر</button>
 
-      <a href="/gamecenters" className={styles.reset}>
+      <button
+        type="button"
+        className={styles.reset}
+        onClick={handleReset}
+      >
         پاک کردن فیلترها
-      </a>
+      </button>
     </form>
   );
 }
