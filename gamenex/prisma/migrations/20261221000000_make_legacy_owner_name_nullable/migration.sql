@@ -1,0 +1,1 @@
+ALTER TABLE "GameCenter" ALTER COLUMN "ownerName" DROP NOT NULL;
