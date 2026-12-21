@@ -205,7 +205,6 @@ export default function GameCenterFilters({
       .map((item) => item.name.trim())
       .filter((name) => {
         const baseName = name.replace(/[۰-۹٠-٩0-9]+$/u, "").trim();
-
         return !(baseName !== name && originalNames.has(baseName));
       });
 

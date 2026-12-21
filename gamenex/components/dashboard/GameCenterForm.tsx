@@ -5,6 +5,7 @@ import { useEffect, useState, useActionState } from "react";
 import { createGameCenterAction } from "@/lib/actions/gamecenter";
 import { initialGameCenterState } from "@/lib/gamecenter-types";
 import Field from "@/components/auth/Field";
+import ProvinceCityFields from "@/components/dashboard/ProvinceCityFields";
 import styles from "@/components/auth/auth.module.css";
 
 type Props = {
@@ -76,21 +77,12 @@ export default function GameCenterForm({
           ltr
         />
 
-        <div className={styles.row2}>
-          <Field
-            name="province"
-            label="استان"
-            defaultValue={values.province}
-            error={errors.province}
-          />
-
-          <Field
-            name="city"
-            label="شهر"
-            defaultValue={values.city}
-            error={errors.city}
-          />
-        </div>
+        <ProvinceCityFields
+          defaultProvince={values.province}
+          defaultCity={values.city}
+          provinceError={errors.province}
+          cityError={errors.city}
+        />
 
         <Field
           name="address"

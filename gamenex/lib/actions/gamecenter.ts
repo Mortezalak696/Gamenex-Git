@@ -1,6 +1,8 @@
 
 "use server";
 
+import provinces from "@/lib/data/iran-provinces.json";
+import cities from "@/lib/data/iran-cities.json";
 import { createHash, randomBytes } from "node:crypto";
 import type { GameCenterFormState } from "@/lib/gamecenter-types";
 import { revalidatePath } from "next/cache";
@@ -104,13 +106,34 @@ export async function createGameCenterAction(
     fieldErrors.phone = "شماره تماس گیم‌نت معتبر نیست.";
   }
 
-  if (province.length < 2 || province.length > 60) {
-    fieldErrors.province = "استان را درست وارد کنید.";
-  }
+  const provinceData = provinces.find(
+  (item) => item.name === province
+);
 
-  if (city.length < 2 || city.length > 60) {
-    fieldErrors.city = "شهر را درست وارد کنید.";
-  }
+if (!provinceData) {
+  fieldErrors.province = "استان انتخاب‌شده معتبر نیست.";
+}
+
+const provinceCityRecords = provinceData
+  ? cities.filter((item) => item.province_id === provinceData.id)
+  : [];
+
+const originalCityNames = new Set(
+  provinceCityRecords.map((item) => item.name.trim())
+);
+
+const validCityNames = new Set(
+  provinceCityRecords
+    .map((item) => item.name.trim())
+    .filter((name) => {
+      const baseName = name.replace(/[۰-۹٠-٩0-9]+$/u, "").trim();
+      return !(baseName !== name && originalCityNames.has(baseName));
+    })
+);
+
+if (!validCityNames.has(city)) {
+  fieldErrors.city = "شهر انتخاب‌شده متعلق به استان انتخاب‌شده نیست.";
+}
 
   if (address.length < 8 || address.length > 300) {
     fieldErrors.address = "آدرس باید بین ۸ تا ۳۰۰ حرف باشد.";
