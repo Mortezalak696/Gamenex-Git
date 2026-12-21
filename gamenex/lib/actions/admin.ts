@@ -33,6 +33,7 @@ export async function approveGameCenterAction(
     },
     data: {
       adminReviewStatus: "APPROVED",
+      operationalStatus: "ACTIVE",
       adminRejectionReason: null,
       adminReviewedAt: new Date(),
     },
