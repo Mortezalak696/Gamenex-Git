@@ -142,8 +142,7 @@
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
 }
 
-.filters input,
-.filters select {
+.filters input {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -419,5 +418,176 @@
   .filters button,
   .reset {
     width: 100%;
+  }
+}
+
+.dropdown {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.dropdownTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--bg);
+  cursor: pointer;
+  text-align: right;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.dropdownTrigger:hover,
+.dropdownOpen {
+  border-color: var(--c-main);
+  background: var(--surface-2);
+}
+
+.dropdownTrigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.dropdownPlaceholder {
+  color: var(--text-muted);
+}
+
+.dropdownArrow {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.dropdownPanel {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  z-index: 50;
+  overflow: hidden;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+  animation: dropdownAppear 0.16s ease-out;
+}
+
+.dropdownSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.dropdownSearch input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+  box-shadow: none;
+}
+
+.dropdownSearch input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.dropdownOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 230px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.dropdownOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 39px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  text-align: right;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dropdownOption:hover {
+  background: var(--hover);
+}
+
+.dropdownSelected {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--c-main) 13%, transparent);
+}
+
+.dropdownSelected:hover {
+  background: color-mix(in srgb, var(--c-main) 19%, transparent);
+}
+
+.dropdownCheck {
+  color: var(--c-accent);
+  font-weight: 800;
+}
+
+.dropdownEmpty {
+  margin: 0;
+  padding: 18px 8px;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.dropdownFooter {
+  margin-top: 7px;
+  padding: 7px 5px 2px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+@keyframes dropdownAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1050px) {
+  .dropdown {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdownPanel {
+    animation: none;
   }
 }

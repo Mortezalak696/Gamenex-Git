@@ -1,0 +1,187 @@
+
+.root {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.trigger:hover:not(:disabled),
+.triggerOpen {
+  border-color: var(--c-main);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-main) 15%, transparent);
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.selected,
+.placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: var(--text-muted);
+}
+
+.arrow {
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+  color: var(--c-accent);
+  transition: transform 0.2s;
+}
+
+.arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrowOpen {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 100;
+  width: 100%;
+  min-width: 220px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--surface) 94%, black);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+  animation: dropdownIn 0.16s ease-out;
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.searchBox svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  stroke: var(--text-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.searchBox input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+}
+
+.searchBox input::placeholder {
+  color: var(--text-muted);
+}
+
+.clearSearch {
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.options {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 0.25rem 0.45rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.option:hover {
+  background: var(--hover);
+}
+
+.optionSelected {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--c-main) 15%, transparent);
+}
+
+.check {
+  color: var(--c-accent);
+  font-weight: 800;
+}
+
+.empty {
+  padding: 1.4rem 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.footer {
+  padding: 0.55rem 0.8rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}

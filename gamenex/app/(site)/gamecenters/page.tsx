@@ -1,10 +1,10 @@
 
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import provinces from "@/lib/data/iran-provinces.json";
-import cities from "@/lib/data/iran-cities.json";
+import { iranProvinces, getProvinceCities } from "@/lib/data/iran-locations";
 import GameCenterFilters from "@/components/site/GameCenterFilters";
 import styles from "./page.module.css";
+
 
 type Props = {
   searchParams: Promise<{
@@ -21,17 +21,15 @@ export default async function GameCentersPage({ searchParams }: Props) {
   const requestedProvince = (params.province ?? "").trim();
   const requestedCity = (params.city ?? "").trim();
 
-  const validProvince = provinces.find(
-    (item) => item.name === requestedProvince
-  );
+  const validProvince = iranProvinces.find(
+  (item) => item.name === requestedProvince
+);
 
-  const validCity = validProvince
-    ? cities.find(
-        (item) =>
-          item.name === requestedCity &&
-          item.province_id === validProvince.id
-      )
-    : undefined;
+const validCity = validProvince
+  ? getProvinceCities(validProvince.id).find(
+      (item) => item.name === requestedCity
+    )
+  : undefined;
 
   const province = validProvince?.name ?? "";
   const city = validCity?.name ?? "";
