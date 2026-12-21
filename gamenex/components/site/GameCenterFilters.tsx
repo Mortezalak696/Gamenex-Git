@@ -252,6 +252,7 @@ export default function GameCenterFilters({
       method="get"
       className={styles.filters}
       onSubmit={handleSubmit}
+      data-scroll-managed="true"
     >
       <input
         type="search"

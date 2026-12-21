@@ -1,9 +1,11 @@
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "vazirmatn/Vazirmatn-font-face.css";
 import "./globals.css";
 import { getPrefs } from "@/lib/prefs-server";
 import { dictionaries } from "@/lib/i18n";
+import ScrollManager from "@/components/ScrollManager";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getPrefs();
@@ -17,6 +19,7 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const p = await getPrefs();
+
   return (
     <html
       lang={p.locale}
@@ -24,7 +27,10 @@ export default async function RootLayout({
       data-theme={p.theme}
       data-fontsize={p.fontSize}
     >
-      <body>{children}</body>
+      <body>
+        <ScrollManager />
+        {children}
+      </body>
     </html>
   );
 }
