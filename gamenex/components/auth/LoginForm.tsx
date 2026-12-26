@@ -25,6 +25,7 @@ export default function LoginForm({ t }: { t: AuthDict }) {
             {state.error}
           </div>
         )}
+
         <Field
           name="identifier"
           label={t.login.identifier}
@@ -32,6 +33,7 @@ export default function LoginForm({ t }: { t: AuthDict }) {
           autoComplete="username"
           ltr
         />
+
         <Field
           name="password"
           type="password"
@@ -39,6 +41,7 @@ export default function LoginForm({ t }: { t: AuthDict }) {
           autoComplete="current-password"
           ltr
         />
+
         <button
           type="submit"
           className={`btn btn-primary ${styles.submit}`}
@@ -47,6 +50,10 @@ export default function LoginForm({ t }: { t: AuthDict }) {
           {pending ? t.login.submitting : t.login.submit}
         </button>
       </form>
+
+      <p className={styles.foot}>
+        <Link href="/forgot-password">{t.login.forgotPassword}</Link>
+      </p>
 
       <p className={styles.foot}>
         {t.login.noAccount} <Link href="/register">{t.login.register}</Link>

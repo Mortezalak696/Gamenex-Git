@@ -10,6 +10,7 @@ export const fa = {
     submitting: "در حال ورود...",
     noAccount: "حساب ندارید؟",
     register: "ثبت‌نام",
+    forgotPassword: "فراموشی رمز عبور",
   },
   chooser: {
     title: "ثبت‌نام در GameNex",
@@ -80,6 +81,7 @@ export const en: AuthDict = {
     submitting: "Logging in...",
     noAccount: "Don't have an account?",
     register: "Sign up",
+    forgotPassword: "Forgot password?",
   },
   chooser: {
     title: "Sign up for GameNex",
