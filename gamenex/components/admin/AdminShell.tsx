@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   CreditCard,
   ExternalLink,
@@ -48,6 +48,23 @@ export type NavItem = {
   disabled?: boolean;
 };
 
+type Locale = "fa" | "en";
+
+type Props = {
+  items: NavItem[];
+  userName: string;
+  roleLabel: string;
+  initialMode: PanelMode;
+  initialLocale: Locale;
+  children: ReactNode;
+};
+
+const LOCALE_COOKIE = "gx-admin-locale";
+const SIDEBAR_STORAGE_KEY = "gx-admin-sidebar-width";
+const MIN_SIDEBAR_WIDTH = 220;
+const MAX_SIDEBAR_WIDTH = 420;
+const DEFAULT_SIDEBAR_WIDTH = 272;
+
 const ICONS: Record<IconKey, LucideIcon> = {
   dashboard: LayoutDashboard,
   store: Store,
@@ -61,24 +78,100 @@ const ICONS: Record<IconKey, LucideIcon> = {
   settings: Settings,
 };
 
-type Props = {
-  items: NavItem[];
-  userName: string;
-  roleLabel: string;
-  initialMode: PanelMode;
-  children: ReactNode;
+const TEXT = {
+  fa: {
+    dashboard: "داشبورد",
+    gamecenters: "گیم‌نت‌ها",
+    users: "کاربران",
+    audit: "گزارش فعالیت‌ها",
+    plans: "پلن‌ها و اشتراک‌ها",
+    support: "پشتیبانی و چت‌بات",
+    content: "محتوا و آموزش‌ها",
+    admins: "پنل ادمین‌ها",
+    settings: "تنظیمات سامانه",
+    soon: "به‌زودی",
+    close: "بستن منو",
+    open: "باز کردن منو",
+    nav: "منوی پنل مدیریت",
+    site: "مشاهده سایت",
+    logout: "خروج از حساب",
+    light: "حالت روشن",
+    dark: "حالت تیره",
+    owner: "مالک سامانه",
+    resize: "تغییر اندازه منو",
+    language: "English",
+  },
+  en: {
+    dashboard: "Dashboard",
+    gamecenters: "Gaming centers",
+    users: "Users",
+    audit: "Activity log",
+    plans: "Plans & subscriptions",
+    support: "Support & chatbot",
+    content: "Content & tutorials",
+    admins: "Admin accounts",
+    settings: "System settings",
+    soon: "Coming soon",
+    close: "Close menu",
+    open: "Open menu",
+    nav: "Admin navigation",
+    site: "View website",
+    logout: "Sign out",
+    light: "Light mode",
+    dark: "Dark mode",
+    owner: "System owner",
+    resize: "Resize sidebar",
+    language: "فارسی",
+  },
 };
+
+function getNavLabel(href: string, fallback: string, locale: Locale) {
+  const labels = TEXT[locale];
+
+  if (href === "/admin") return labels.dashboard;
+  if (href.startsWith("/admin/gamecenters")) return labels.gamecenters;
+  if (href.startsWith("/admin/users")) return labels.users;
+  if (href.startsWith("/admin/audit")) return labels.audit;
+  if (href === "#plans") return labels.plans;
+  if (href === "#support") return labels.support;
+  if (href === "#content") return labels.content;
+  if (href === "#admins") return labels.admins;
+  if (href === "#settings") return labels.settings;
+
+  return fallback;
+}
 
 export default function AdminShell({
   items,
   userName,
   roleLabel,
   initialMode,
+  initialLocale,
   children,
 }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<PanelMode>(initialMode);
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
+  const dragStart = useRef<{ x: number; width: number } | null>(null);
+
+  const isRtl = locale === "fa";
+  const labels = TEXT[locale];
+
+  useEffect(() => {
+    const savedWidth = Number(window.localStorage.getItem(SIDEBAR_STORAGE_KEY));
+
+    if (Number.isFinite(savedWidth) && savedWidth > 0) {
+      setSidebarWidth(
+        Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, savedWidth)),
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarWidth));
+  }, [sidebarWidth]);
 
   const close = () => setOpen(false);
 
@@ -88,16 +181,68 @@ export default function AdminShell({
     setPref(PANEL_MODE_COOKIE, next);
   }
 
+  function toggleLocale() {
+    const next: Locale = locale === "fa" ? "en" : "fa";
+    setLocale(next);
+    setPref(LOCALE_COOKIE, next);
+  }
+
   function isActive(href: string) {
     return href === "/admin"
       ? pathname === "/admin"
       : pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const modeLabel = mode === "dark" ? "حالت روشن" : "حالت تیره";
+  function startResize(event: PointerEvent<HTMLDivElement>) {
+    if (window.matchMedia("(max-width: 980px)").matches) return;
+
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragStart.current = { x: event.clientX, width: sidebarWidth };
+  }
+
+  function resizeSidebar(event: PointerEvent<HTMLDivElement>) {
+    if (!dragStart.current) return;
+
+    const delta = event.clientX - dragStart.current.x;
+    const nextWidth = dragStart.current.width + (isRtl ? -delta : delta);
+
+    setSidebarWidth(
+      Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, nextWidth)),
+    );
+  }
+
+  function stopResize() {
+    dragStart.current = null;
+  }
+
+  function handleResizeKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const logicalDirection = isRtl ? -direction : direction;
+
+    setSidebarWidth((current) =>
+      Math.min(
+        MAX_SIDEBAR_WIDTH,
+        Math.max(MIN_SIDEBAR_WIDTH, current + logicalDirection * 12),
+      ),
+    );
+  }
+
+  const shellStyle = {
+    "--admin-sidebar-width": `${sidebarWidth}px`,
+  } as CSSProperties;
 
   return (
-    <div className={styles.shell} data-pmode={mode} dir="rtl" lang="fa">
+    <div
+      className={styles.shell}
+      data-pmode={mode}
+      dir={isRtl ? "rtl" : "ltr"}
+      lang={locale}
+      style={shellStyle}
+    >
       <div
         className={`${styles.overlay} ${open ? styles.overlayOn : ""}`}
         onClick={close}
@@ -113,14 +258,14 @@ export default function AdminShell({
           <button
             type="button"
             className={styles.closeBtn}
-            aria-label="بستن منو"
+            aria-label={labels.close}
             onClick={close}
           >
             <X size={18} />
           </button>
         </div>
 
-        <nav className={styles.nav} aria-label="منوی پنل مدیریت">
+        <nav className={styles.nav} aria-label={labels.nav}>
           {items.map((item) => {
             const Icon = ICONS[item.icon];
 
@@ -131,8 +276,8 @@ export default function AdminShell({
                   className={`${styles.navLink} ${styles.navDisabled}`}
                 >
                   <Icon size={18} />
-                  {item.label}
-                  <em className={styles.soon}>به‌زودی</em>
+                  <span>{getNavLabel(item.href, item.label, locale)}</span>
+                  <em className={styles.soon}>{labels.soon}</em>
                 </span>
               );
             }
@@ -147,7 +292,7 @@ export default function AdminShell({
                 }`}
               >
                 <Icon size={18} />
-                {item.label}
+                <span>{getNavLabel(item.href, item.label, locale)}</span>
               </Link>
             );
           })}
@@ -160,17 +305,35 @@ export default function AdminShell({
             </span>
             <div>
               <div className={styles.userName}>{userName}</div>
-              <div className={styles.userRole}>{roleLabel}</div>
+              <div className={styles.userRole}>
+                {locale === "fa" ? roleLabel : labels.owner}
+              </div>
             </div>
           </div>
 
           <form action={logoutAction}>
             <button type="submit" className={styles.footBtn}>
               <LogOut size={18} />
-              خروج از حساب
+              {labels.logout}
             </button>
           </form>
         </div>
+
+        <div
+          className={styles.sidebarResizer}
+          role="separator"
+          aria-label={labels.resize}
+          aria-orientation="vertical"
+          aria-valuemin={MIN_SIDEBAR_WIDTH}
+          aria-valuemax={MAX_SIDEBAR_WIDTH}
+          aria-valuenow={Math.round(sidebarWidth)}
+          tabIndex={0}
+          onPointerDown={startResize}
+          onPointerMove={resizeSidebar}
+          onPointerUp={stopResize}
+          onPointerCancel={stopResize}
+          onKeyDown={handleResizeKey}
+        />
       </aside>
 
       <div className={styles.main}>
@@ -179,7 +342,7 @@ export default function AdminShell({
             <button
               type="button"
               className={styles.burger}
-              aria-label="باز کردن منو"
+              aria-label={labels.open}
               aria-expanded={open}
               onClick={() => setOpen(true)}
             >
@@ -188,20 +351,32 @@ export default function AdminShell({
 
             <Link href="/" className={styles.siteLink}>
               <ExternalLink size={16} />
-              مشاهده سایت
+              {labels.site}
             </Link>
           </div>
 
-          <button
-            type="button"
-            className={styles.modeBtn}
-            onClick={toggleMode}
-            aria-label={modeLabel}
-            title={modeLabel}
-          >
-            {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            <span>{modeLabel}</span>
-          </button>
+          <div className={styles.topActions}>
+            <button
+              type="button"
+              className={styles.languageBtn}
+              onClick={toggleLocale}
+              aria-label={labels.language}
+              title={labels.language}
+            >
+              {labels.language}
+            </button>
+
+            <button
+              type="button"
+              className={styles.modeBtn}
+              onClick={toggleMode}
+              aria-label={mode === "dark" ? labels.light : labels.dark}
+              title={mode === "dark" ? labels.light : labels.dark}
+            >
+              {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              <span>{mode === "dark" ? labels.light : labels.dark}</span>
+            </button>
+          </div>
         </header>
 
         <div className={styles.content}>{children}</div>

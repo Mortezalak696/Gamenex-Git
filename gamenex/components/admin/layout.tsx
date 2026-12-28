@@ -5,6 +5,8 @@ import AdminShell, { type NavItem } from "@/components/admin/AdminShell";
 import { requireOwner } from "@/lib/owner";
 import { PANEL_MODE_COOKIE, type PanelMode } from "@/lib/admin-mode";
 
+const LOCALE_COOKIE = "gx-admin-locale";
+
 const NAV: NavItem[] = [
   { href: "/admin", label: "داشبورد", icon: "dashboard" },
   { href: "/admin/gamecenters", label: "گیم‌نت‌ها", icon: "store" },
@@ -28,12 +30,16 @@ export default async function AdminLayout({
   const mode: PanelMode =
     store.get(PANEL_MODE_COOKIE)?.value === "light" ? "light" : "dark";
 
+  const initialLocale =
+    store.get(LOCALE_COOKIE)?.value === "en" ? "en" : "fa";
+
   return (
     <AdminShell
       items={NAV}
       userName={`${viewer.firstName} ${viewer.lastName}`}
       roleLabel="مالک سامانه"
       initialMode={mode}
+      initialLocale={initialLocale}
     >
       {children}
     </AdminShell>
