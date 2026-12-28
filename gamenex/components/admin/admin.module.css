@@ -521,6 +521,95 @@
   background: color-mix(in srgb, var(--c-main) 16%, var(--surface));
 }
 
+/* Gamer Club Admin - Soft Blue Theme */
+
+.shell {
+  color-scheme: dark;
+
+  --bg: #111a27;
+  --surface: #182536;
+  --surface-2: #1e3044;
+  --border: #2b3d52;
+
+  --text: #e3ebf5;
+  --text-muted: #a4b3c5;
+
+  --c-deep: #29496b;
+  --c-main: #416d9b;
+  --c-accent: #83a9d1;
+  --on-main: #ffffff;
+  --accent-text: #9bbce0;
+
+  --hover: rgba(145, 180, 218, 0.08);
+  --glow: rgba(90, 139, 190, 0.18);
+
+  --st-free: #8bb9ad;
+  --st-busy: #91a8c2;
+  --st-reserved: #b5a98b;
+  --st-off: #8997a8;
+  --st-repair: #82a9d2;
+
+  --card-shadow: 0 10px 28px -20px rgba(0, 0, 0, 0.65);
+}
+
+.shell[data-pmode="light"] {
+  color-scheme: light;
+
+  --bg: #edf3f9;
+  --surface: #f8fbff;
+  --surface-2: #e8f0f8;
+  --border: #d5e0ec;
+
+  --text: #24364a;
+  --text-muted: #63778e;
+
+  --c-deep: #456b91;
+  --c-main: #527fae;
+  --c-accent: #7299c1;
+  --on-main: #ffffff;
+  --accent-text: #416d9b;
+
+  --hover: rgba(65, 109, 155, 0.07);
+  --glow: rgba(65, 109, 155, 0.14);
+
+  --st-free: #648e83;
+  --st-busy: #7189a3;
+  --st-reserved: #92876e;
+  --st-off: #8492a2;
+  --st-repair: #527fae;
+
+  --card-shadow: 0 8px 24px -18px rgba(44, 72, 102, 0.25);
+}
+
+.hero {
+  background: linear-gradient(120deg, #456b91, #263e59 85%);
+}
+
+.heroBtn {
+  color: #345779;
+}
+
+.btnDanger {
+  background: rgba(112, 137, 163, 0.12);
+  border-color: rgba(112, 137, 163, 0.3);
+  color: var(--st-busy);
+}
+
+.btnDanger:hover {
+  background: rgba(112, 137, 163, 0.2);
+}
+
+.alertError {
+  background: rgba(112, 137, 163, 0.1);
+  border-color: rgba(112, 137, 163, 0.3);
+}
+
+.tone_danger {
+  color: var(--st-busy);
+  background: color-mix(in srgb, var(--st-busy) 13%, transparent);
+}
+
+
 @media (max-width: 980px) {
   .shell { grid-template-columns: 1fr; }
   .sidebar {
