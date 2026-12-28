@@ -34,6 +34,12 @@ export default async function AuditPage({ searchParams }: Props) {
   return (
     <div className={styles.page}>
       <div className={styles.pageHead}>
+        <Link
+  href="/api/admin/audit/export"
+  className={styles.pagerLink}
+>
+  دانلود خروجی اکسل
+</Link>
         <div>
           <h1 className={styles.pageTitle}>گزارش فعالیت‌ها</h1>
           <p className={styles.pageDesc}>
