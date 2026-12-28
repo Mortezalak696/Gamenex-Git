@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "vazirmatn/Vazirmatn-font-face.css";
 import "./globals.css";
+import "./admin/admin-theme.css";
 import { getPrefs } from "@/lib/prefs-server";
 import { dictionaries } from "@/lib/i18n";
 import ScrollManager from "@/components/ScrollManager";

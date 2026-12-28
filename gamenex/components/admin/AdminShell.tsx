@@ -237,7 +237,7 @@ export default function AdminShell({
 
   return (
     <div
-      className={styles.shell}
+      className={`${styles.shell} admin-shell`}
       data-pmode={mode}
       dir={isRtl ? "rtl" : "ltr"}
       lang={locale}
