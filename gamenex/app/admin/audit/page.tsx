@@ -1,5 +1,4 @@
-```tsx
-import Link from "next/link";
+﻿import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Pager from "@/components/admin/Pager";
@@ -122,4 +121,3 @@ export default async function AuditPage({ searchParams }: Props) {
     </div>
   );
 }
-```
