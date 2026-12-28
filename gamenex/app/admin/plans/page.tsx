@@ -8,44 +8,182 @@ import {
 } from "@/lib/actions/plans";
 import styles from "@/components/admin/admin.module.css";
 
-const FEATURE_OPTIONS = [
-  ["publicProfile", "پروفایل عمومی گیم‌نت"],
-  ["gallery", "گالری تصاویر"],
-  ["devices", "مدیریت دستگاه‌ها"],
-  ["openingHours", "ساعات کاری و اطلاعات تماس"],
-  ["timeTracking", "ثبت ساعات بازی PC و کنسول"],
-  ["savedCalculations", "ذخیره محاسبات"],
-  ["monthlyPackages", "تعریف تعرفه و بسته‌های ماهانه"],
-  ["tournaments", "مدیریت مسابقات"],
-  ["playerRegistration", "ثبت‌نام بازیکنان در مسابقات"],
-  ["reviews", "نظرات و امتیازها"],
-  ["followers", "دنبال‌کننده‌ها و پسندیدن"],
-  ["basicReports", "گزارش‌های پایه"],
-  ["excelExport", "خروجی Excel"],
+const FEATURE_GROUPS = [
+  {
+    title: "۱. پروفایل و معرفی گیم‌نت",
+    description: "امکاناتی که بازیکنان در صفحه عمومی گیم‌نت مشاهده می‌کنند.",
+    items: [
+      ["publicProfile", "نمایش پروفایل عمومی"],
+      ["logo", "بارگذاری و نمایش لوگو"],
+      ["banner", "بارگذاری و نمایش بنر"],
+      ["gallery", "گالری تصاویر"],
+      ["editDescription", "ویرایش توضیحات و معرفی"],
+      ["location", "نمایش آدرس و موقعیت روی نقشه"],
+      ["contact", "نمایش اطلاعات تماس"],
+      ["openingHours", "نمایش ساعات کاری"],
+      ["publicFacilities", "نمایش امکانات و تجهیزات"],
+    ],
+  },
+  {
+    title: "۲. مدیریت دستگاه‌ها",
+    description: "ثبت، ویرایش و کنترل وضعیت سیستم‌ها و کنسول‌ها.",
+    items: [
+      ["addConsole", "ثبت کنسول جدید"],
+      ["addPc", "ثبت PC و سیستم جدید"],
+      ["editDevices", "ویرایش اطلاعات دستگاه‌ها"],
+      ["deviceAvailability", "نمایش وضعیت آزاد یا مشغول دستگاه"],
+      ["repairStatus", "ثبت وضعیت خرابی و تعمیر دستگاه"],
+      ["deviceCategories", "دسته‌بندی دستگاه‌ها"],
+      ["controllerTracking", "ثبت و مدیریت دسته‌ها و تجهیزات جانبی"],
+    ],
+  },
+  {
+    title: "۳. مدیریت زمان، تعرفه و محاسبات",
+    description: "تعریف قیمت بازی و محاسبه هزینه استفاده بازیکنان.",
+    items: [
+      ["startEndSession", "ثبت شروع و پایان بازی"],
+      ["autoCalculate", "محاسبه خودکار هزینه بازی"],
+      ["pcHourlyRate", "تعریف تعرفه ساعتی PC"],
+      ["consoleHourlyRate", "تعریف تعرفه ساعتی کنسول"],
+      ["peakPricing", "تعرفه متفاوت در ساعات شلوغ"],
+      ["hourlyPackages", "تعریف بسته‌های ساعتی"],
+      ["dailyPackages", "تعریف بسته‌های روزانه"],
+      ["weeklyPackages", "تعریف بسته‌های هفتگی"],
+      ["monthlyPackages", "تعریف بسته‌های ماهانه"],
+      ["packageDiscounts", "اعمال تخفیف روی بسته‌ها"],
+      ["saveCalculations", "ذخیره محاسبات هزینه بازی"],
+      ["calculationHistory", "مشاهده سوابق محاسبات"],
+    ],
+  },
+  {
+    title: "۴. مدیریت مسابقات",
+    description: "ساخت و اجرای مسابقات و مدیریت شرکت‌کنندگان.",
+    items: [
+      ["createTournament", "ایجاد مسابقه"],
+      ["tournamentEntryFee", "تعیین هزینه ورود مسابقه"],
+      ["tournamentCapacity", "تعیین ظرفیت شرکت‌کنندگان"],
+      ["playerRegistration", "ثبت‌نام بازیکنان"],
+      ["waitlist", "مدیریت فهرست انتظار"],
+      ["knockoutBracket", "جدول مسابقات حذفی"],
+      ["groupStage", "مرحله گروهی و گروه‌بندی"],
+      ["tournamentResults", "ثبت نتایج مسابقات"],
+      ["resultAppeals", "ثبت و بررسی اعتراض به نتایج"],
+      ["tournamentHistory", "مشاهده سوابق مسابقات"],
+    ],
+  },
+  {
+    title: "۵. بازیکنان و ارتباطات",
+    description: "تعامل با بازیکنان و مدیریت ارتباط و رزرو.",
+    items: [
+      ["comments", "مشاهده نظرات بازیکنان"],
+      ["replyToComments", "پاسخ به نظرات"],
+      ["ratings", "مشاهده امتیازها و میانگین امتیاز"],
+      ["followers", "مشاهده دنبال‌کنندگان"],
+      ["likes", "مشاهده تعداد پسندیدن‌ها"],
+      ["playerVisitHistory", "مشاهده سوابق حضور بازیکنان"],
+      ["reservations", "مدیریت درخواست‌های رزرو"],
+    ],
+  },
+  {
+    title: "۶. بوفه و امکانات جانبی",
+    description: "مدیریت فروش محصولات و امکانات تفریحی گیم‌نت.",
+    items: [
+      ["buffet", "فعال‌سازی بخش بوفه"],
+      ["buffetProducts", "تعریف و ویرایش محصولات بوفه"],
+      ["buffetPrices", "تعیین قیمت محصولات"],
+      ["buffetOrders", "ثبت و مدیریت سفارش‌ها"],
+      ["automaticOrderInvoice", "محاسبه خودکار مبلغ سفارش و فاکتور"],
+      ["billiards", "فعال‌سازی بیلیارد"],
+      ["foosball", "فعال‌سازی فوتبال‌دستی"],
+      ["boardGames", "فعال‌سازی بازی‌های رومیزی"],
+    ],
+  },
+  {
+    title: "۷. گزارش‌ها و خروجی اطلاعات",
+    description: "گزارش عملکرد گیم‌نت و دریافت فایل Excel.",
+    items: [
+      ["dailyIncomeReport", "گزارش درآمد روزانه"],
+      ["monthlyIncomeReport", "گزارش درآمد ماهانه"],
+      ["playHoursReport", "گزارش ساعات بازی"],
+      ["consoleUsageReport", "گزارش میزان استفاده از کنسول‌ها"],
+      ["pcUsageReport", "گزارش میزان استفاده از PCها"],
+      ["bestSellingProductsReport", "گزارش محصولات پرفروش"],
+      ["tournamentReport", "گزارش مسابقات"],
+      ["playersReport", "گزارش بازیکنان"],
+      ["excelExport", "خروجی Excel"],
+      ["activityHistory", "تاریخچه فعالیت‌ها"],
+    ],
+  },
+  {
+    title: "۸. اشتراک و امور مالی",
+    description: "نمایش اطلاعات اشتراک و مدیریت تمدید یا ارتقا.",
+    items: [
+      ["currentPlanInfo", "مشاهده پلن فعلی"],
+      ["subscriptionExpiry", "مشاهده تاریخ انقضای اشتراک"],
+      ["paymentHistory", "مشاهده سوابق پرداخت"],
+      ["renewSubscription", "تمدید اشتراک"],
+      ["upgradeSubscription", "ارتقای پلن"],
+      ["remainingCredit", "مشاهده اعتبار باقی‌مانده هنگام ارتقا"],
+    ],
+  },
 ] as const;
 
-const CAPABILITY_OPTIONS = [
-  ["buffet", "مدیریت بوفه و محصولات"],
-  ["billiards", "امکان بیلیارد"],
-  ["foosball", "امکان فوتبال‌دستی"],
-  ["boardGames", "بازی‌های رومیزی"],
-] as const;
 
 const DEFAULT_FEATURES = [
-  "publicProfile", "gallery", "devices", "openingHours",
-  "timeTracking", "savedCalculations", "monthlyPackages",
-  "tournaments", "playerRegistration", "reviews",
-  "followers", "basicReports", "excelExport",
+  "publicProfile",
+  "logo",
+  "banner",
+  "gallery",
+  "editDescription",
+  "location",
+  "contact",
+  "openingHours",
+  "publicFacilities",
+  "addConsole",
+  "addPc",
+  "editDevices",
+  "deviceAvailability",
+  "deviceCategories",
+  "startEndSession",
+  "autoCalculate",
+  "pcHourlyRate",
+  "consoleHourlyRate",
+  "hourlyPackages",
+  "dailyPackages",
+  "monthlyPackages",
+  "saveCalculations",
+  "calculationHistory",
+  "createTournament",
+  "tournamentEntryFee",
+  "tournamentCapacity",
+  "playerRegistration",
+  "knockoutBracket",
+  "groupStage",
+  "tournamentResults",
+  "tournamentHistory",
+  "comments",
+  "replyToComments",
+  "ratings",
+  "followers",
+  "likes",
+  "reservations",
+  "dailyIncomeReport",
+  "monthlyIncomeReport",
+  "playHoursReport",
+  "excelExport",
+  "currentPlanInfo",
+  "subscriptionExpiry",
+  "paymentHistory",
+  "renewSubscription",
+  "upgradeSubscription",
+  "remainingCredit",
 ];
+
 
 type PlanSettings = {
   features: string[];
   consoles: number;
   pcs: number;
-  buffet: boolean;
-  billiards: boolean;
-  foosball: boolean;
-  boardGames: boolean;
 };
 
 function getPlanSettings(value: unknown): PlanSettings {
@@ -59,25 +197,24 @@ function getPlanSettings(value: unknown): PlanSettings {
       ? (root.limits as Record<string, unknown>)
       : {};
 
-  const capabilities =
-    root.capabilities && typeof root.capabilities === "object"
-      ? (root.capabilities as Record<string, unknown>)
-      : {};
-
-  const features = Array.isArray(root.features)
+  const storedFeatures = Array.isArray(root.features)
     ? root.features.filter(
         (item): item is string => typeof item === "string",
       )
-    : DEFAULT_FEATURES;
+    : [];
+
+  // نسخه قبلی مقدار checkbox را اشتباه ذخیره می‌کرد؛
+  // برای پلن‌های قدیمی با داده نامعتبر، امکانات پیشنهادی نمایش داده می‌شود.
+  const features =
+    storedFeatures.length > 0 &&
+    !storedFeatures.every((item) => item === "on")
+      ? storedFeatures
+      : DEFAULT_FEATURES;
 
   return {
     features,
     consoles: typeof limits.consoles === "number" ? limits.consoles : 0,
     pcs: typeof limits.pcs === "number" ? limits.pcs : 0,
-    buffet: capabilities.buffet === true,
-    billiards: capabilities.billiards === true,
-    foosball: capabilities.foosball === true,
-    boardGames: capabilities.boardGames === true,
   };
 }
 
@@ -87,26 +224,33 @@ function formatPrice(price: number | null) {
 
 function CheckOption({
   name,
+  value,
   label,
   checked,
 }: {
   name: string;
+  value: string;
   label: string;
   checked: boolean;
 }) {
   return (
-    <label style={{
-      display: "flex",
-      alignItems: "center",
-      gap: 8,
-      padding: "8px 0",
-      cursor: "pointer",
-    }}>
+    <label
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        padding: "9px 10px",
+        borderRadius: 10,
+        border: "1px solid var(--border)",
+        cursor: "pointer",
+      }}
+    >
       <input
         type="checkbox"
         name={name}
+        value={value}
         defaultChecked={checked}
-        style={{ width: 17, height: 17 }}
+        style={{ width: 17, height: 17, flexShrink: 0 }}
       />
       <span>{label}</span>
     </label>
@@ -134,74 +278,108 @@ function PlanForm({
       <div className={styles.grid2}>
         <div className={styles.field}>
           <label className={styles.label}>نام پلن</label>
-          <input className={styles.input} name="name" required
-            minLength={2} maxLength={60}
-            defaultValue={plan?.name ?? ""} placeholder="مثلاً معمولی" />
+          <input
+            className={styles.input}
+            name="name"
+            required
+            minLength={2}
+            maxLength={60}
+            defaultValue={plan?.name ?? ""}
+            placeholder="مثلاً معمولی"
+          />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>شناسه انگلیسی پلن</label>
-          <input className={styles.input} name="slug" required
-            pattern="[a-z0-9-]{2,40}" dir="ltr"
-            defaultValue={plan?.slug ?? ""} placeholder="مثلاً normal" />
+          <input
+            className={styles.input}
+            name="slug"
+            required
+            pattern="[a-z0-9-]{2,40}"
+            defaultValue={plan?.slug ?? ""}
+            placeholder="مثلاً normal"
+            dir="ltr"
+          />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>قیمت به تومان</label>
-          <input className={styles.input} name="price" type="number"
-            min="0" max="2000000000" required
-            defaultValue={plan?.price ?? 0} />
+          <input
+            className={styles.input}
+            name="price"
+            type="number"
+            min="0"
+            max="2000000000"
+            required
+            defaultValue={plan?.price ?? 0}
+          />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>مدت اصلی اشتراک به روز</label>
-          <input className={styles.input} name="durationDays" type="number"
-            min="1" max="365" required
-            defaultValue={plan?.durationDays ?? 30} />
+          <input
+            className={styles.input}
+            name="durationDays"
+            type="number"
+            min="1"
+            max="365"
+            required
+            defaultValue={plan?.durationDays ?? 30}
+          />
           <small>سه روز مهلت یادآوری جداگانه محاسبه می‌شود.</small>
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>حداکثر تعداد کنسول</label>
-          <input className={styles.input} name="maxConsoles" type="number"
-            min="0" max="1000" required
-            defaultValue={settings.consoles} />
+          <input
+            className={styles.input}
+            name="maxConsoles"
+            type="number"
+            min="0"
+            max="1000"
+            required
+            defaultValue={settings.consoles}
+          />
           <small>صفر یعنی بدون محدودیت پلنی.</small>
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>حداکثر تعداد PC / سیستم</label>
-          <input className={styles.input} name="maxPcs" type="number"
-            min="0" max="1000" required
-            defaultValue={settings.pcs} />
+          <input
+            className={styles.input}
+            name="maxPcs"
+            type="number"
+            min="0"
+            max="1000"
+            required
+            defaultValue={settings.pcs}
+          />
           <small>صفر یعنی بدون محدودیت پلنی.</small>
         </div>
       </div>
 
-      <section className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h3 className={styles.panelTitle}>امکانات اصلی پلن</h3>
-        </div>
-        <div className={styles.grid2}>
-          {FEATURE_OPTIONS.map(([key, label]) => (
-            <CheckOption key={key} name="features" label={label}
-              checked={settings.features.includes(key)} />
-          ))}
-        </div>
-      </section>
+      {FEATURE_GROUPS.map((group) => (
+        <section className={styles.panel} key={group.title}>
+          <div className={styles.panelHead}>
+            <div>
+              <h3 className={styles.panelTitle}>{group.title}</h3>
+              <p className={styles.pageDesc}>{group.description}</p>
+            </div>
+          </div>
 
-      <section className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h3 className={styles.panelTitle}>امکانات جانبی</h3>
-        </div>
-        <div className={styles.grid2}>
-          {CAPABILITY_OPTIONS.map(([key, label]) => (
-            <CheckOption key={key} name={`capability_${key}`}
-              label={label}
-              checked={settings[key as keyof PlanSettings] as boolean} />
-          ))}
-        </div>
-      </section>
+          <div className={styles.grid2}>
+            {group.items.map(([key, label]) => (
+              <CheckOption
+                key={key}
+                name="features"
+                value={key}
+                label={label}
+                checked={settings.features.includes(key)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
 
       <div className={styles.actions}>
         <button type="submit" className="btn btn-primary">

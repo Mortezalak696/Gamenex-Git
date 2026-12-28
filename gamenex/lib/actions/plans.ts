@@ -8,22 +8,27 @@ import { requireAdmin } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 
 const ALLOWED_FEATURES = [
-  "publicProfile",
-  "gallery",
-  "devices",
-  "openingHours",
-  "timeTracking",
-  "savedCalculations",
-  "monthlyPackages",
-  "tournaments",
-  "playerRegistration",
-  "reviews",
-  "followers",
-  "basicReports",
-  "excelExport",
+  "publicProfile", "logo", "banner", "gallery", "editDescription",
+  "location", "contact", "openingHours", "publicFacilities",
+  "addConsole", "addPc", "editDevices", "deviceAvailability",
+  "repairStatus", "deviceCategories", "controllerTracking",
+  "startEndSession", "autoCalculate", "pcHourlyRate", "consoleHourlyRate",
+  "peakPricing", "hourlyPackages", "dailyPackages", "weeklyPackages",
+  "monthlyPackages", "packageDiscounts", "saveCalculations",
+  "calculationHistory",
+  "createTournament", "tournamentEntryFee", "tournamentCapacity",
+  "playerRegistration", "waitlist", "knockoutBracket", "groupStage",
+  "tournamentResults", "resultAppeals", "tournamentHistory",
+  "comments", "replyToComments", "ratings", "followers", "likes",
+  "playerVisitHistory", "reservations",
+  "buffet", "buffetProducts", "buffetPrices", "buffetOrders",
+  "automaticOrderInvoice", "billiards", "foosball", "boardGames",
+  "dailyIncomeReport", "monthlyIncomeReport", "playHoursReport",
+  "consoleUsageReport", "pcUsageReport", "bestSellingProductsReport",
+  "tournamentReport", "playersReport", "excelExport", "activityHistory",
+  "currentPlanInfo", "subscriptionExpiry", "paymentHistory",
+  "renewSubscription", "upgradeSubscription", "remainingCredit",
 ] as const;
-
-const CAPABILITIES = ["buffet", "billiards", "foosball", "boardGames"] as const;
 
 function readText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
@@ -35,10 +40,6 @@ function readNumber(formData: FormData, key: string) {
     throw new Error("مقدار عددی معتبر نیست.");
   }
   return value;
-}
-
-function readCheckbox(formData: FormData, key: string) {
-  return formData.get(key) === "on";
 }
 
 function validatePlan(formData: FormData) {
@@ -72,15 +73,17 @@ function validatePlan(formData: FormData) {
       (ALLOWED_FEATURES as readonly string[]).includes(feature),
     );
 
-  const capabilities = Object.fromEntries(
-    CAPABILITIES.map((capability) => [
-      capability,
-      readCheckbox(formData, `capability_${capability}`),
-    ]),
-  );
+  const uniqueFeatures = [...new Set(selectedFeatures)];
+
+  const capabilities = {
+    buffet: uniqueFeatures.includes("buffet"),
+    billiards: uniqueFeatures.includes("billiards"),
+    foosball: uniqueFeatures.includes("foosball"),
+    boardGames: uniqueFeatures.includes("boardGames"),
+  };
 
   const features: Prisma.InputJsonValue = {
-    features: [...new Set(selectedFeatures)],
+    features: uniqueFeatures,
     limits: {
       consoles: consoles === 0 ? null : consoles,
       pcs: pcs === 0 ? null : pcs,
@@ -103,7 +106,7 @@ export async function savePlanAction(formData: FormData) {
 
   if (duplicate && duplicate.id !== id) {
     throw new Error(
-      "این شناسه انگلیسی قبلاً استفاده شده است. برای هر پلن شناسه متفاوتی وارد کن؛ مثلاً normal، pro یا pro-plus.",
+      "این شناسه قبلاً استفاده شده است. برای هر پلن شناسه متفاوت وارد کن.",
     );
   }
 
@@ -133,6 +136,7 @@ export async function savePlanAction(formData: FormData) {
           slug: data.slug,
           price: data.price,
           durationDays: data.durationDays,
+          features: JSON.stringify(data.features),
         },
       });
     } else {
@@ -160,6 +164,7 @@ export async function savePlanAction(formData: FormData) {
           slug: data.slug,
           price: data.price,
           durationDays: data.durationDays,
+          features: JSON.stringify(data.features),
         },
       });
     }
@@ -226,7 +231,7 @@ export async function deletePlanAction(formData: FormData) {
 
   if (plan._count.subscriptions > 0) {
     throw new Error(
-      "این پلن سابقه اشتراک دارد و برای حفظ سوابق مالی و اشتراک‌ها قابل حذف نیست. می‌توانی آن را غیرفعال کنی.",
+      "این پلن سابقه اشتراک دارد و برای حفظ سوابق قابل حذف نیست. می‌توانی آن را غیرفعال کنی.",
     );
   }
 
@@ -239,10 +244,7 @@ export async function deletePlanAction(formData: FormData) {
     action: "subscription.plan.delete",
     entity: "SubscriptionPlan",
     entityId: id,
-    meta: {
-      name: plan.name,
-      slug: plan.slug,
-    },
+    meta: { name: plan.name, slug: plan.slug },
   });
 
   revalidatePath("/admin/plans");
