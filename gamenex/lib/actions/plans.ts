@@ -140,10 +140,15 @@ function readSlug(formData: FormData) {
 function validatePlan(formData: FormData, slug: keyof typeof FIXED_PLANS) {
   const definition = FIXED_PLANS[slug];
 
+  const description = readText(formData, "description");
   const durationDays = readNumber(formData, "durationDays");
   const price = readNumber(formData, "price");
   const consoles = readNumber(formData, "maxConsoles");
   const pcs = readNumber(formData, "maxPcs");
+
+  if (description.length > 2000) {
+    throw new Error("توضیحات پلن نباید بیشتر از ۲۰۰۰ کاراکتر باشد.");
+  }
 
   if (
     durationDays < definition.minDuration ||
@@ -185,6 +190,7 @@ function validatePlan(formData: FormData, slug: keyof typeof FIXED_PLANS) {
 
   return {
     name: definition.name,
+    description,
     durationDays,
     price,
     features,
@@ -202,6 +208,7 @@ export async function savePlanAction(formData: FormData) {
       id: true,
       name: true,
       slug: true,
+      description: true,
       price: true,
       durationDays: true,
       features: true,
@@ -218,6 +225,7 @@ export async function savePlanAction(formData: FormData) {
     where: { id: plan.id },
     data: {
       name: data.name,
+      description: data.description,
       durationDays: data.durationDays,
       price: data.price,
       features: data.features,
@@ -232,6 +240,8 @@ export async function savePlanAction(formData: FormData) {
     meta: {
       slug,
       name: data.name,
+      oldDescription: plan.description,
+      newDescription: data.description,
       oldPrice: plan.price,
       newPrice: data.price,
       oldDurationDays: plan.durationDays,
