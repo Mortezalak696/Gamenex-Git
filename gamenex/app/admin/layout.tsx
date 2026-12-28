@@ -8,6 +8,8 @@ import type { Permission } from "@/lib/permissions";
 
 type Entry = NavItem & { perm?: Permission };
 
+const LOCALE_COOKIE = "gx-admin-locale";
+
 const NAV: Entry[] = [
   { href: "/admin", label: "داشبورد", icon: "dashboard", perm: "dashboard.view" },
   { href: "/admin/gamecenters", label: "گیم‌نت‌ها", icon: "store", perm: "gamecenters.view" },
@@ -32,6 +34,9 @@ export default async function AdminLayout({
   const savedMode = cookieStore.get(PANEL_MODE_COOKIE)?.value;
   const initialMode: PanelMode = savedMode === "light" ? "light" : "dark";
 
+  const initialLocale =
+    cookieStore.get(LOCALE_COOKIE)?.value === "en" ? "en" : "fa";
+
   const items: NavItem[] = NAV.filter(
     (entry) => !entry.perm || viewer.permissions.includes(entry.perm)
   ).map((entry) => ({
@@ -47,6 +52,7 @@ export default async function AdminLayout({
       userName={`${viewer.firstName} ${viewer.lastName}`}
       roleLabel={viewer.isOwner ? "مالک سامانه" : viewer.roleName ?? "ادمین"}
       initialMode={initialMode}
+      initialLocale={initialLocale}
     >
       {children}
     </AdminShell>
