@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Database, MonitorSmartphone, Server } from "lucide-react";
@@ -19,7 +20,7 @@ export default async function AuthLayout({
   return (
     <div className={styles.shell}>
       <aside className={styles.brand}>
-        <Link href="/" aria-label="GameNex">
+        <Link href="/" aria-label="Gamer Club">
           <Logo />
         </Link>
 
@@ -53,7 +54,7 @@ export default async function AuthLayout({
 
       <section className={styles.formSide}>
         <div className={styles.mobileTop}>
-          <Link href="/" aria-label="GameNex">
+          <Link href="/" aria-label="Gamer Club">
             <Logo />
           </Link>
         </div>

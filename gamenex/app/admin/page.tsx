@@ -176,7 +176,7 @@ export default async function AdminDashboardPage() {
               ? pendingCount > 0
                 ? `${formatNumber(pendingCount)} درخواست گیم‌نت منتظر بررسی است.`
                 : "درخواستی در صف بررسی نیست."
-              : "به پنل مدیریت GameNex خوش آمدید."}
+              :  "به پنل مدیریت گیمر کلاب خوش آمدید."}
           </p>
           <div className={styles.heroDate}>{todayLabel}</div>
         </div>

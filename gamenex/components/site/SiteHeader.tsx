@@ -121,7 +121,7 @@ export default function SiteHeader({
       />
 
       <div className={`container ${styles.bar}`}>
-        <Link href="/" className={styles.brand} onClick={close} aria-label="GameNex">
+        <Link href="/" className={styles.brand} onClick={close} aria-label="Gamer Club">
           <Logo />
         </Link>
 

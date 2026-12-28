@@ -5,7 +5,6 @@ import { iranProvinces, getProvinceCities } from "@/lib/data/iran-locations";
 import GameCenterFilters from "@/components/site/GameCenterFilters";
 import styles from "./page.module.css";
 
-
 type Props = {
   searchParams: Promise<{
     q?: string;
@@ -22,14 +21,14 @@ export default async function GameCentersPage({ searchParams }: Props) {
   const requestedCity = (params.city ?? "").trim();
 
   const validProvince = iranProvinces.find(
-  (item) => item.name === requestedProvince
-);
+    (item) => item.name === requestedProvince
+  );
 
-const validCity = validProvince
-  ? getProvinceCities(validProvince.id).find(
-      (item) => item.name === requestedCity
-    )
-  : undefined;
+  const validCity = validProvince
+    ? getProvinceCities(validProvince.id).find(
+        (item) => item.name === requestedCity
+      )
+    : undefined;
 
   const province = validProvince?.name ?? "";
   const city = validCity?.name ?? "";
@@ -76,7 +75,7 @@ const validCity = validProvince
     <div className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroContent}>
-          <span className={styles.eyebrow}>GAME NEX MARKETPLACE</span>
+          <span className={styles.eyebrow}>GAMER CLUB MARKETPLACE</span>
 
           <h1>
             گیم‌نت مورد علاقه‌ات
@@ -106,7 +105,7 @@ const validCity = validProvince
           <div>
             <span className={styles.sectionLabel}>DISCOVER</span>
             <h2>گیم‌نت‌ها</h2>
-            <p>گیم‌نت‌های تأییدشده و فعال در GameNex</p>
+            <p>گیم‌نت‌های تأییدشده و فعال در گیمر کلاب</p>
           </div>
 
           <span className={styles.resultCount}>

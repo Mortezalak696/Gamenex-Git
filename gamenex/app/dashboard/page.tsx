@@ -101,7 +101,7 @@ export default async function DashboardPage() {
   return (
     <div className={styles.page}>
       <div className={styles.bar}>
-        <Link href="/" aria-label="GameNex">
+        <Link href="/" aria-label="Gamer Club">
           <Logo />
         </Link>
 

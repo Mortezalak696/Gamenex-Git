@@ -74,7 +74,7 @@ export default function SiteFooter({
 
       <div className={styles.copy}>
         <div className="container">
-          {t.rights} | GameNex © {year}
+          {t.rights} | Gamer Club © {year}
         </div>
       </div>
     </footer>
