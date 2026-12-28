@@ -1,37 +1,22 @@
 
 import Image from "next/image";
+import styles from "./Logo.module.css";
 
-export default function Logo({ size = 38 }: { size?: number }) {
+export default function Logo({ size = 50 }: { size?: number }) {
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "0.6rem",
-        whiteSpace: "nowrap",
-      }}
-    >
+    <span className={styles.logo}>
       <Image
         src="/brand/logo.png"
         alt=""
         width={size}
         height={size}
         priority
-        style={{
-          width: size,
-          height: size,
-          objectFit: "contain",
-        }}
+        className={styles.mark}
       />
 
-      <span
-        style={{
-          fontWeight: 800,
-          fontSize: "1.2rem",
-          letterSpacing: "0.02em",
-        }}
-      >
-        Gamer Club
+      <span className={styles.name}>
+        <span className={styles.gamer}>Gamer</span>
+        <span className={styles.club}>Club</span>
       </span>
     </span>
   );

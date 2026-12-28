@@ -1,0 +1,67 @@
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.mark {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(85px, 7vw, 120px);
+  height: clamp(85px, 7vw, 120px);
+  object-fit: contain;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.gamer {
+  background: linear-gradient(
+    100deg,
+    var(--accent-text),
+    color-mix(in srgb, var(--c-main) 55%, white)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.club {
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .name {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .logo {
+    gap: 0.55rem;
+  }
+
+  .mark {
+    width: 42px;
+    height: 42px;
+  }
+
+  .name {
+    font-size: 1.1rem;
+  }
+}
