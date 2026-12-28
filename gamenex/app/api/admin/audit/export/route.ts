@@ -14,6 +14,19 @@ function safeText(value: string): string {
   return /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
 }
 
+function formatJalaliDateTime(value: Date): string {
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Asia/Tehran",
+  }).format(value);
+}
+
 export async function GET() {
   const viewer = await getViewer();
 
@@ -90,7 +103,7 @@ export async function GET() {
       : "";
 
     sheet.addRow({
-      createdAt: log.createdAt,
+      createdAt: formatJalaliDateTime(log.createdAt),
       actor: safeText(actor),
       action: safeText(auditLabel(log.action)),
       entity: safeText(log.gameCenter?.name ?? log.entity ?? "—"),
@@ -99,7 +112,6 @@ export async function GET() {
     });
   }
 
-  sheet.getColumn("createdAt").numFmt = "yyyy/mm/dd hh:mm:ss";
   sheet.getColumn("createdAt").alignment = {
     horizontal: "center",
     vertical: "middle",
