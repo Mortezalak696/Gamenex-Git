@@ -1,0 +1,1 @@
+ALTER TABLE "SubscriptionPlan" ADD COLUMN "description" TEXT NOT NULL DEFAULT '';
