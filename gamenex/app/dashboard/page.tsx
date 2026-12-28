@@ -72,7 +72,7 @@ export default async function DashboardPage() {
   const centers =
     viewer.accountType === "GAMENET_OWNER"
       ? await prisma.gameCenter.findMany({
-          where: { createdById: viewer.id },
+          where: { panelOwnerId: viewer.id },
           orderBy: { createdAt: "desc" },
           include: {
             subscriptions: {
@@ -127,11 +127,11 @@ export default async function DashboardPage() {
 
         {viewer.accountType === "GAMENET_OWNER" && (
           <>
-            <h2>گیم‌نت‌های من</h2>
+            <h2>گیمنت‌های من</h2>
 
             {centers.length === 0 ? (
               <div className={cards.empty}>
-                هنوز گیم‌نتی ثبت نکرده‌اید.
+                هنوز گیمنتی ثبت نکرده‌اید.
               </div>
             ) : (
               <div className={cards.list}>
@@ -201,6 +201,15 @@ export default async function DashboardPage() {
                           اشتراک: {latestSubscription.plan.name}
                         </p>
                       )}
+
+                      <div className={cards.actions}>
+                        <Link
+                          href={`/dashboard/gamecenter/${center.id}`}
+                          className="btn btn-primary"
+                        >
+                          ورود به مدیریت گیمنت
+                        </Link>
+                      </div>
                     </article>
                   );
                 })}
@@ -212,7 +221,7 @@ export default async function DashboardPage() {
                 href="/dashboard/gamecenter/new"
                 className="btn btn-primary"
               >
-                ثبت گیم‌نت جدید
+                ثبت گیمنت جدید
               </Link>
             </div>
           </>
