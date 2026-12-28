@@ -17,7 +17,7 @@ const NAV: Entry[] = [
   { href: "/admin/admins", label: "ادمین‌ها", icon: "shield", perm: "admins.manage" },
   { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها", icon: "key", perm: "admins.manage" },
   { href: "/admin/audit", label: "گزارش فعالیت‌ها", icon: "log", perm: "audit.view" },
-  { href: "#plans", label: "پلن‌ها و اشتراک‌ها", icon: "card", disabled: true },
+  { href: "/admin/plans", label: "پلن‌ها و اشتراک‌ها", icon: "card", perm: "plans.manage" },
   { href: "#support", label: "پشتیبانی و چت‌بات", icon: "chat", disabled: true },
   { href: "#content", label: "محتوا و آموزش‌ها", icon: "file", disabled: true },
   { href: "#settings", label: "تنظیمات سامانه", icon: "settings", disabled: true },

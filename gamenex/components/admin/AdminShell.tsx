@@ -132,7 +132,7 @@ function getNavLabel(href: string, fallback: string, locale: Locale) {
   if (href.startsWith("/admin/gamecenters")) return labels.gamecenters;
   if (href.startsWith("/admin/users")) return labels.users;
   if (href.startsWith("/admin/audit")) return labels.audit;
-  if (href === "#plans") return labels.plans;
+  if (href === "/admin/plans" || href === "#plans") return labels.plans;
   if (href === "#support") return labels.support;
   if (href === "#content") return labels.content;
   if (href === "#admins") return labels.admins;
