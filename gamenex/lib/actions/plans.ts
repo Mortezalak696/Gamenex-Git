@@ -7,27 +7,104 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 
+const FIXED_PLANS = {
+  "free-intro": {
+    name: "رایگان معرفی",
+    minDuration: 0,
+    maxDuration: 365,
+  },
+  "free-trial": {
+    name: "رایگان آزمایشی",
+    minDuration: 1,
+    maxDuration: 365,
+  },
+  normal: {
+    name: "معمولی",
+    minDuration: 1,
+    maxDuration: 365,
+  },
+  pro: {
+    name: "پرو",
+    minDuration: 1,
+    maxDuration: 365,
+  },
+  "pro-plus": {
+    name: "پرو پلاس",
+    minDuration: 1,
+    maxDuration: 365,
+  },
+} as const;
+
 const ALLOWED_FEATURES = [
-  "publicProfile", "logo", "banner", "gallery", "editDescription",
-  "location", "contact", "openingHours", "publicFacilities",
-  "addConsole", "addPc", "editDevices", "deviceAvailability",
-  "repairStatus", "deviceCategories", "controllerTracking",
-  "startEndSession", "autoCalculate", "pcHourlyRate", "consoleHourlyRate",
-  "peakPricing", "hourlyPackages", "dailyPackages", "weeklyPackages",
-  "monthlyPackages", "packageDiscounts", "saveCalculations",
+  "publicProfile",
+  "logo",
+  "banner",
+  "gallery",
+  "editDescription",
+  "location",
+  "contact",
+  "openingHours",
+  "publicFacilities",
+  "addConsole",
+  "addPc",
+  "editDevices",
+  "deviceAvailability",
+  "repairStatus",
+  "deviceCategories",
+  "controllerTracking",
+  "startEndSession",
+  "autoCalculate",
+  "pcHourlyRate",
+  "consoleHourlyRate",
+  "peakPricing",
+  "hourlyPackages",
+  "dailyPackages",
+  "weeklyPackages",
+  "monthlyPackages",
+  "packageDiscounts",
+  "saveCalculations",
   "calculationHistory",
-  "createTournament", "tournamentEntryFee", "tournamentCapacity",
-  "playerRegistration", "waitlist", "knockoutBracket", "groupStage",
-  "tournamentResults", "resultAppeals", "tournamentHistory",
-  "comments", "replyToComments", "ratings", "followers", "likes",
-  "playerVisitHistory", "reservations",
-  "buffet", "buffetProducts", "buffetPrices", "buffetOrders",
-  "automaticOrderInvoice", "billiards", "foosball", "boardGames",
-  "dailyIncomeReport", "monthlyIncomeReport", "playHoursReport",
-  "consoleUsageReport", "pcUsageReport", "bestSellingProductsReport",
-  "tournamentReport", "playersReport", "excelExport", "activityHistory",
-  "currentPlanInfo", "subscriptionExpiry", "paymentHistory",
-  "renewSubscription", "upgradeSubscription", "remainingCredit",
+  "createTournament",
+  "tournamentEntryFee",
+  "tournamentCapacity",
+  "playerRegistration",
+  "waitlist",
+  "knockoutBracket",
+  "groupStage",
+  "tournamentResults",
+  "resultAppeals",
+  "tournamentHistory",
+  "comments",
+  "replyToComments",
+  "ratings",
+  "followers",
+  "likes",
+  "playerVisitHistory",
+  "reservations",
+  "buffet",
+  "buffetProducts",
+  "buffetPrices",
+  "buffetOrders",
+  "automaticOrderInvoice",
+  "billiards",
+  "foosball",
+  "boardGames",
+  "dailyIncomeReport",
+  "monthlyIncomeReport",
+  "playHoursReport",
+  "consoleUsageReport",
+  "pcUsageReport",
+  "bestSellingProductsReport",
+  "tournamentReport",
+  "playersReport",
+  "excelExport",
+  "activityHistory",
+  "currentPlanInfo",
+  "subscriptionExpiry",
+  "paymentHistory",
+  "renewSubscription",
+  "upgradeSubscription",
+  "remainingCredit",
 ] as const;
 
 function readText(formData: FormData, key: string) {
@@ -35,33 +112,50 @@ function readText(formData: FormData, key: string) {
 }
 
 function readNumber(formData: FormData, key: string) {
-  const value = Number(formData.get(key));
+  const raw = readText(formData, key);
+
+  if (!raw) {
+    throw new Error("لطفاً همه مقادیر عددی را وارد کن.");
+  }
+
+  const value = Number(raw);
+
   if (!Number.isSafeInteger(value)) {
     throw new Error("مقدار عددی معتبر نیست.");
   }
+
   return value;
 }
 
-function validatePlan(formData: FormData) {
-  const name = readText(formData, "name");
-  const slug = readText(formData, "slug").toLowerCase();
+function readSlug(formData: FormData) {
+  const slug = readText(formData, "slug");
+
+  if (!Object.prototype.hasOwnProperty.call(FIXED_PLANS, slug)) {
+    throw new Error("شناسه پلن معتبر نیست.");
+  }
+
+  return slug as keyof typeof FIXED_PLANS;
+}
+
+function validatePlan(formData: FormData, slug: keyof typeof FIXED_PLANS) {
+  const definition = FIXED_PLANS[slug];
+
   const durationDays = readNumber(formData, "durationDays");
   const price = readNumber(formData, "price");
   const consoles = readNumber(formData, "maxConsoles");
   const pcs = readNumber(formData, "maxPcs");
 
-  if (name.length < 2 || name.length > 60) {
-    throw new Error("نام پلن باید بین ۲ تا ۶۰ حرف باشد.");
+  if (
+    durationDays < definition.minDuration ||
+    durationDays > definition.maxDuration
+  ) {
+    throw new Error("مدت پلن معتبر نیست.");
   }
-  if (!/^[a-z0-9-]{2,40}$/.test(slug)) {
-    throw new Error("شناسه پلن باید انگلیسی و معتبر باشد.");
-  }
-  if (durationDays < 1 || durationDays > 365) {
-    throw new Error("مدت پلن باید بین ۱ تا ۳۶۵ روز باشد.");
-  }
+
   if (price < 0 || price > 2_000_000_000) {
     throw new Error("قیمت پلن معتبر نیست.");
   }
+
   if (consoles < 0 || pcs < 0 || consoles > 1000 || pcs > 1000) {
     throw new Error("محدودیت دستگاه‌ها معتبر نیست.");
   }
@@ -75,177 +169,122 @@ function validatePlan(formData: FormData) {
 
   const uniqueFeatures = [...new Set(selectedFeatures)];
 
-  const capabilities = {
-    buffet: uniqueFeatures.includes("buffet"),
-    billiards: uniqueFeatures.includes("billiards"),
-    foosball: uniqueFeatures.includes("foosball"),
-    boardGames: uniqueFeatures.includes("boardGames"),
-  };
-
   const features: Prisma.InputJsonValue = {
     features: uniqueFeatures,
     limits: {
       consoles: consoles === 0 ? null : consoles,
       pcs: pcs === 0 ? null : pcs,
     },
-    capabilities,
+    capabilities: {
+      buffet: uniqueFeatures.includes("buffet"),
+      billiards: uniqueFeatures.includes("billiards"),
+      foosball: uniqueFeatures.includes("foosball"),
+      boardGames: uniqueFeatures.includes("boardGames"),
+    },
   };
 
-  return { name, slug, durationDays, price, features };
+  return {
+    name: definition.name,
+    durationDays,
+    price,
+    features,
+  };
 }
 
 export async function savePlanAction(formData: FormData) {
   const viewer = await requireAdmin("plans.manage");
-  const id = readText(formData, "id");
-  const data = validatePlan(formData);
+  const slug = readSlug(formData);
+  const data = validatePlan(formData, slug);
 
-  const duplicate = await prisma.subscriptionPlan.findUnique({
-    where: { slug: data.slug },
-    select: { id: true },
+  const plan = await prisma.subscriptionPlan.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      price: true,
+      durationDays: true,
+      features: true,
+    },
   });
 
-  if (duplicate && duplicate.id !== id) {
+  if (!plan) {
     throw new Error(
-      "این شناسه قبلاً استفاده شده است. برای هر پلن شناسه متفاوت وارد کن.",
+      "این پلن هنوز در پایگاه داده ثبت نشده است. ابتدا باید پلن‌های اولیه ایجاد شوند.",
     );
   }
 
-  try {
-    if (id) {
-      const existing = await prisma.subscriptionPlan.findUnique({
-        where: { id },
-        select: { id: true },
-      });
+  await prisma.subscriptionPlan.update({
+    where: { id: plan.id },
+    data: {
+      name: data.name,
+      durationDays: data.durationDays,
+      price: data.price,
+      features: data.features,
+    },
+  });
 
-      if (!existing) {
-        throw new Error("پلن موردنظر پیدا نشد.");
-      }
-
-      await prisma.subscriptionPlan.update({
-        where: { id },
-        data,
-      });
-
-      await writeAudit({
-        actorId: viewer.id,
-        action: "subscription.plan.update",
-        entity: "SubscriptionPlan",
-        entityId: id,
-        meta: {
-          name: data.name,
-          slug: data.slug,
-          price: data.price,
-          durationDays: data.durationDays,
-          features: JSON.stringify(data.features),
-        },
-      });
-    } else {
-      const lastPlan = await prisma.subscriptionPlan.findFirst({
-        orderBy: { sortOrder: "desc" },
-        select: { sortOrder: true },
-      });
-
-      const created = await prisma.subscriptionPlan.create({
-        data: {
-          ...data,
-          sortOrder: (lastPlan?.sortOrder ?? -1) + 1,
-          isActive: true,
-        },
-        select: { id: true },
-      });
-
-      await writeAudit({
-        actorId: viewer.id,
-        action: "subscription.plan.create",
-        entity: "SubscriptionPlan",
-        entityId: created.id,
-        meta: {
-          name: data.name,
-          slug: data.slug,
-          price: data.price,
-          durationDays: data.durationDays,
-          features: JSON.stringify(data.features),
-        },
-      });
-    }
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      throw new Error("این شناسه انگلیسی قبلاً ثبت شده است.");
-    }
-    throw error;
-  }
+  await writeAudit({
+    actorId: viewer.id,
+    action: "subscription.plan.update",
+    entity: "SubscriptionPlan",
+    entityId: plan.id,
+    meta: {
+      slug,
+      name: data.name,
+      oldPrice: plan.price,
+      newPrice: data.price,
+      oldDurationDays: plan.durationDays,
+      newDurationDays: data.durationDays,
+      oldFeatures: JSON.stringify(plan.features),
+      newFeatures: JSON.stringify(data.features),
+    },
+  });
 
   revalidatePath("/admin/plans");
+  revalidatePath(`/admin/plans/${slug}`);
 }
 
 export async function togglePlanStatusAction(formData: FormData) {
   const viewer = await requireAdmin("plans.manage");
-  const id = readText(formData, "id");
-
-  if (!id) throw new Error("شناسه پلن معتبر نیست.");
+  const slug = readSlug(formData);
 
   const plan = await prisma.subscriptionPlan.findUnique({
-    where: { id },
-    select: { id: true, name: true, isActive: true },
-  });
-
-  if (!plan) throw new Error("پلن موردنظر پیدا نشد.");
-
-  await prisma.subscriptionPlan.update({
-    where: { id },
-    data: { isActive: !plan.isActive },
-  });
-
-  await writeAudit({
-    actorId: viewer.id,
-    action: plan.isActive
-      ? "subscription.plan.deactivate"
-      : "subscription.plan.activate",
-    entity: "SubscriptionPlan",
-    entityId: id,
-    meta: { name: plan.name, isActive: !plan.isActive },
-  });
-
-  revalidatePath("/admin/plans");
-}
-
-export async function deletePlanAction(formData: FormData) {
-  const viewer = await requireAdmin("plans.manage");
-  const id = readText(formData, "id");
-
-  if (!id) throw new Error("شناسه پلن معتبر نیست.");
-
-  const plan = await prisma.subscriptionPlan.findUnique({
-    where: { id },
-    include: {
-      _count: {
-        select: { subscriptions: true },
-      },
+    where: { slug },
+    select: {
+      id: true,
+      name: true,
+      isActive: true,
     },
   });
 
-  if (!plan) throw new Error("پلن موردنظر پیدا نشد.");
-
-  if (plan._count.subscriptions > 0) {
-    throw new Error(
-      "این پلن سابقه اشتراک دارد و برای حفظ سوابق قابل حذف نیست. می‌توانی آن را غیرفعال کنی.",
-    );
+  if (!plan) {
+    throw new Error("پلن موردنظر پیدا نشد.");
   }
 
-  await prisma.subscriptionPlan.delete({
-    where: { id },
+  const nextStatus = !plan.isActive;
+
+  await prisma.subscriptionPlan.update({
+    where: { id: plan.id },
+    data: {
+      isActive: nextStatus,
+    },
   });
 
   await writeAudit({
     actorId: viewer.id,
-    action: "subscription.plan.delete",
+    action: nextStatus
+      ? "subscription.plan.activate"
+      : "subscription.plan.deactivate",
     entity: "SubscriptionPlan",
-    entityId: id,
-    meta: { name: plan.name, slug: plan.slug },
+    entityId: plan.id,
+    meta: {
+      slug,
+      name: plan.name,
+      isActive: nextStatus,
+    },
   });
 
   revalidatePath("/admin/plans");
+  revalidatePath(`/admin/plans/${slug}`);
 }

@@ -1,406 +1,70 @@
 
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import {
-  savePlanAction,
-  togglePlanStatusAction,
-  deletePlanAction,
-} from "@/lib/actions/plans";
 import styles from "@/components/admin/admin.module.css";
 
-const FEATURE_GROUPS = [
+const PLAN_DEFINITIONS = [
   {
-    title: "۱. پروفایل و معرفی گیم‌نت",
-    description: "امکاناتی که بازیکنان در صفحه عمومی گیم‌نت مشاهده می‌کنند.",
-    items: [
-      ["publicProfile", "نمایش پروفایل عمومی"],
-      ["logo", "بارگذاری و نمایش لوگو"],
-      ["banner", "بارگذاری و نمایش بنر"],
-      ["gallery", "گالری تصاویر"],
-      ["editDescription", "ویرایش توضیحات و معرفی"],
-      ["location", "نمایش آدرس و موقعیت روی نقشه"],
-      ["contact", "نمایش اطلاعات تماس"],
-      ["openingHours", "نمایش ساعات کاری"],
-      ["publicFacilities", "نمایش امکانات و تجهیزات"],
-    ],
+    slug: "free-intro",
+    name: "رایگان معرفی",
+    description: "نمایش و معرفی عمومی گیم‌نت بدون ابزارهای مدیریتی.",
+    defaultPrice: 0,
+    defaultDuration: 0,
+    kind: "رایگان",
   },
   {
-    title: "۲. مدیریت دستگاه‌ها",
-    description: "ثبت، ویرایش و کنترل وضعیت سیستم‌ها و کنسول‌ها.",
-    items: [
-      ["addConsole", "ثبت کنسول جدید"],
-      ["addPc", "ثبت PC و سیستم جدید"],
-      ["editDevices", "ویرایش اطلاعات دستگاه‌ها"],
-      ["deviceAvailability", "نمایش وضعیت آزاد یا مشغول دستگاه"],
-      ["repairStatus", "ثبت وضعیت خرابی و تعمیر دستگاه"],
-      ["deviceCategories", "دسته‌بندی دستگاه‌ها"],
-      ["controllerTracking", "ثبت و مدیریت دسته‌ها و تجهیزات جانبی"],
-    ],
+    slug: "free-trial",
+    name: "رایگان آزمایشی",
+    description: "دسترسی آزمایشی هفت‌روزه به امکانات پلن پرو.",
+    defaultPrice: 0,
+    defaultDuration: 7,
+    kind: "آزمایشی",
   },
   {
-    title: "۳. مدیریت زمان، تعرفه و محاسبات",
-    description: "تعریف قیمت بازی و محاسبه هزینه استفاده بازیکنان.",
-    items: [
-      ["startEndSession", "ثبت شروع و پایان بازی"],
-      ["autoCalculate", "محاسبه خودکار هزینه بازی"],
-      ["pcHourlyRate", "تعریف تعرفه ساعتی PC"],
-      ["consoleHourlyRate", "تعریف تعرفه ساعتی کنسول"],
-      ["peakPricing", "تعرفه متفاوت در ساعات شلوغ"],
-      ["hourlyPackages", "تعریف بسته‌های ساعتی"],
-      ["dailyPackages", "تعریف بسته‌های روزانه"],
-      ["weeklyPackages", "تعریف بسته‌های هفتگی"],
-      ["monthlyPackages", "تعریف بسته‌های ماهانه"],
-      ["packageDiscounts", "اعمال تخفیف روی بسته‌ها"],
-      ["saveCalculations", "ذخیره محاسبات هزینه بازی"],
-      ["calculationHistory", "مشاهده سوابق محاسبات"],
-    ],
+    slug: "normal",
+    name: "معمولی",
+    description: "امکانات پایه مدیریت گیم‌نت و دستگاه‌ها.",
+    defaultPrice: 700000,
+    defaultDuration: 30,
+    kind: "پولی",
   },
   {
-    title: "۴. مدیریت مسابقات",
-    description: "ساخت و اجرای مسابقات و مدیریت شرکت‌کنندگان.",
-    items: [
-      ["createTournament", "ایجاد مسابقه"],
-      ["tournamentEntryFee", "تعیین هزینه ورود مسابقه"],
-      ["tournamentCapacity", "تعیین ظرفیت شرکت‌کنندگان"],
-      ["playerRegistration", "ثبت‌نام بازیکنان"],
-      ["waitlist", "مدیریت فهرست انتظار"],
-      ["knockoutBracket", "جدول مسابقات حذفی"],
-      ["groupStage", "مرحله گروهی و گروه‌بندی"],
-      ["tournamentResults", "ثبت نتایج مسابقات"],
-      ["resultAppeals", "ثبت و بررسی اعتراض به نتایج"],
-      ["tournamentHistory", "مشاهده سوابق مسابقات"],
-    ],
+    slug: "pro",
+    name: "پرو",
+    description: "امکانات معمولی به‌همراه بوفه و امکانات جانبی.",
+    defaultPrice: 1500000,
+    defaultDuration: 30,
+    kind: "پولی",
   },
   {
-    title: "۵. بازیکنان و ارتباطات",
-    description: "تعامل با بازیکنان و مدیریت ارتباط و رزرو.",
-    items: [
-      ["comments", "مشاهده نظرات بازیکنان"],
-      ["replyToComments", "پاسخ به نظرات"],
-      ["ratings", "مشاهده امتیازها و میانگین امتیاز"],
-      ["followers", "مشاهده دنبال‌کنندگان"],
-      ["likes", "مشاهده تعداد پسندیدن‌ها"],
-      ["playerVisitHistory", "مشاهده سوابق حضور بازیکنان"],
-      ["reservations", "مدیریت درخواست‌های رزرو"],
-    ],
-  },
-  {
-    title: "۶. بوفه و امکانات جانبی",
-    description: "مدیریت فروش محصولات و امکانات تفریحی گیم‌نت.",
-    items: [
-      ["buffet", "فعال‌سازی بخش بوفه"],
-      ["buffetProducts", "تعریف و ویرایش محصولات بوفه"],
-      ["buffetPrices", "تعیین قیمت محصولات"],
-      ["buffetOrders", "ثبت و مدیریت سفارش‌ها"],
-      ["automaticOrderInvoice", "محاسبه خودکار مبلغ سفارش و فاکتور"],
-      ["billiards", "فعال‌سازی بیلیارد"],
-      ["foosball", "فعال‌سازی فوتبال‌دستی"],
-      ["boardGames", "فعال‌سازی بازی‌های رومیزی"],
-    ],
-  },
-  {
-    title: "۷. گزارش‌ها و خروجی اطلاعات",
-    description: "گزارش عملکرد گیم‌نت و دریافت فایل Excel.",
-    items: [
-      ["dailyIncomeReport", "گزارش درآمد روزانه"],
-      ["monthlyIncomeReport", "گزارش درآمد ماهانه"],
-      ["playHoursReport", "گزارش ساعات بازی"],
-      ["consoleUsageReport", "گزارش میزان استفاده از کنسول‌ها"],
-      ["pcUsageReport", "گزارش میزان استفاده از PCها"],
-      ["bestSellingProductsReport", "گزارش محصولات پرفروش"],
-      ["tournamentReport", "گزارش مسابقات"],
-      ["playersReport", "گزارش بازیکنان"],
-      ["excelExport", "خروجی Excel"],
-      ["activityHistory", "تاریخچه فعالیت‌ها"],
-    ],
-  },
-  {
-    title: "۸. اشتراک و امور مالی",
-    description: "نمایش اطلاعات اشتراک و مدیریت تمدید یا ارتقا.",
-    items: [
-      ["currentPlanInfo", "مشاهده پلن فعلی"],
-      ["subscriptionExpiry", "مشاهده تاریخ انقضای اشتراک"],
-      ["paymentHistory", "مشاهده سوابق پرداخت"],
-      ["renewSubscription", "تمدید اشتراک"],
-      ["upgradeSubscription", "ارتقای پلن"],
-      ["remainingCredit", "مشاهده اعتبار باقی‌مانده هنگام ارتقا"],
-    ],
+    slug: "pro-plus",
+    name: "پرو پلاس",
+    description: "دسترسی کامل به امکانات تعریف‌شده سامانه.",
+    defaultPrice: 2200000,
+    defaultDuration: 30,
+    kind: "پولی",
   },
 ] as const;
 
-
-const DEFAULT_FEATURES = [
-  "publicProfile",
-  "logo",
-  "banner",
-  "gallery",
-  "editDescription",
-  "location",
-  "contact",
-  "openingHours",
-  "publicFacilities",
-  "addConsole",
-  "addPc",
-  "editDevices",
-  "deviceAvailability",
-  "deviceCategories",
-  "startEndSession",
-  "autoCalculate",
-  "pcHourlyRate",
-  "consoleHourlyRate",
-  "hourlyPackages",
-  "dailyPackages",
-  "monthlyPackages",
-  "saveCalculations",
-  "calculationHistory",
-  "createTournament",
-  "tournamentEntryFee",
-  "tournamentCapacity",
-  "playerRegistration",
-  "knockoutBracket",
-  "groupStage",
-  "tournamentResults",
-  "tournamentHistory",
-  "comments",
-  "replyToComments",
-  "ratings",
-  "followers",
-  "likes",
-  "reservations",
-  "dailyIncomeReport",
-  "monthlyIncomeReport",
-  "playHoursReport",
-  "excelExport",
-  "currentPlanInfo",
-  "subscriptionExpiry",
-  "paymentHistory",
-  "renewSubscription",
-  "upgradeSubscription",
-  "remainingCredit",
-];
-
-
-type PlanSettings = {
-  features: string[];
-  consoles: number;
-  pcs: number;
-};
-
-function getPlanSettings(value: unknown): PlanSettings {
-  const root =
-    value && typeof value === "object"
-      ? (value as Record<string, unknown>)
-      : {};
-
-  const limits =
-    root.limits && typeof root.limits === "object"
-      ? (root.limits as Record<string, unknown>)
-      : {};
-
-  const storedFeatures = Array.isArray(root.features)
-    ? root.features.filter(
-        (item): item is string => typeof item === "string",
-      )
-    : [];
-
-  // نسخه قبلی مقدار checkbox را اشتباه ذخیره می‌کرد؛
-  // برای پلن‌های قدیمی با داده نامعتبر، امکانات پیشنهادی نمایش داده می‌شود.
-  const features =
-    storedFeatures.length > 0 &&
-    !storedFeatures.every((item) => item === "on")
-      ? storedFeatures
-      : DEFAULT_FEATURES;
-
-  return {
-    features,
-    consoles: typeof limits.consoles === "number" ? limits.consoles : 0,
-    pcs: typeof limits.pcs === "number" ? limits.pcs : 0,
-  };
-}
-
 function formatPrice(price: number | null) {
   return `${new Intl.NumberFormat("fa-IR").format(price ?? 0)} تومان`;
-}
-
-function CheckOption({
-  name,
-  value,
-  label,
-  checked,
-}: {
-  name: string;
-  value: string;
-  label: string;
-  checked: boolean;
-}) {
-  return (
-    <label
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "9px 10px",
-        borderRadius: 10,
-        border: "1px solid var(--border)",
-        cursor: "pointer",
-      }}
-    >
-      <input
-        type="checkbox"
-        name={name}
-        value={value}
-        defaultChecked={checked}
-        style={{ width: 17, height: 17, flexShrink: 0 }}
-      />
-      <span>{label}</span>
-    </label>
-  );
-}
-
-function PlanForm({
-  plan,
-}: {
-  plan?: {
-    id: string;
-    name: string;
-    slug: string;
-    durationDays: number;
-    price: number | null;
-    features: unknown;
-  };
-}) {
-  const settings = getPlanSettings(plan?.features ?? {});
-
-  return (
-    <form action={savePlanAction} className={styles.form}>
-      {plan && <input type="hidden" name="id" value={plan.id} />}
-
-      <div className={styles.grid2}>
-        <div className={styles.field}>
-          <label className={styles.label}>نام پلن</label>
-          <input
-            className={styles.input}
-            name="name"
-            required
-            minLength={2}
-            maxLength={60}
-            defaultValue={plan?.name ?? ""}
-            placeholder="مثلاً معمولی"
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label}>شناسه انگلیسی پلن</label>
-          <input
-            className={styles.input}
-            name="slug"
-            required
-            pattern="[a-z0-9-]{2,40}"
-            defaultValue={plan?.slug ?? ""}
-            placeholder="مثلاً normal"
-            dir="ltr"
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label}>قیمت به تومان</label>
-          <input
-            className={styles.input}
-            name="price"
-            type="number"
-            min="0"
-            max="2000000000"
-            required
-            defaultValue={plan?.price ?? 0}
-          />
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label}>مدت اصلی اشتراک به روز</label>
-          <input
-            className={styles.input}
-            name="durationDays"
-            type="number"
-            min="1"
-            max="365"
-            required
-            defaultValue={plan?.durationDays ?? 30}
-          />
-          <small>سه روز مهلت یادآوری جداگانه محاسبه می‌شود.</small>
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label}>حداکثر تعداد کنسول</label>
-          <input
-            className={styles.input}
-            name="maxConsoles"
-            type="number"
-            min="0"
-            max="1000"
-            required
-            defaultValue={settings.consoles}
-          />
-          <small>صفر یعنی بدون محدودیت پلنی.</small>
-        </div>
-
-        <div className={styles.field}>
-          <label className={styles.label}>حداکثر تعداد PC / سیستم</label>
-          <input
-            className={styles.input}
-            name="maxPcs"
-            type="number"
-            min="0"
-            max="1000"
-            required
-            defaultValue={settings.pcs}
-          />
-          <small>صفر یعنی بدون محدودیت پلنی.</small>
-        </div>
-      </div>
-
-      {FEATURE_GROUPS.map((group) => (
-        <section className={styles.panel} key={group.title}>
-          <div className={styles.panelHead}>
-            <div>
-              <h3 className={styles.panelTitle}>{group.title}</h3>
-              <p className={styles.pageDesc}>{group.description}</p>
-            </div>
-          </div>
-
-          <div className={styles.grid2}>
-            {group.items.map(([key, label]) => (
-              <CheckOption
-                key={key}
-                name="features"
-                value={key}
-                label={label}
-                checked={settings.features.includes(key)}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <div className={styles.actions}>
-        <button type="submit" className="btn btn-primary">
-          {plan ? "ذخیره تغییرات پلن" : "ایجاد پلن"}
-        </button>
-      </div>
-    </form>
-  );
 }
 
 export default async function AdminPlansPage() {
   await requireAdmin("plans.manage");
 
   const plans = await prisma.subscriptionPlan.findMany({
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     include: {
       _count: {
-        select: { subscriptions: true },
+        select: {
+          subscriptions: true,
+        },
       },
     },
   });
+
+  const planMap = new Map(plans.map((plan) => [plan.slug, plan]));
 
   return (
     <div className={styles.page}>
@@ -408,70 +72,98 @@ export default async function AdminPlansPage() {
         <div>
           <h1 className={styles.pageTitle}>مدیریت پلن‌های اشتراک</h1>
           <p className={styles.pageDesc}>
-            مدیریت قیمت، مدت، امکانات و محدودیت‌های پلن‌ها
+            تنظیم قیمت، امکانات، محدودیت‌ها و وضعیت پلن‌های گیمیر کلاب
           </p>
         </div>
       </header>
 
       <section className={styles.panel}>
         <div className={styles.panelHead}>
-          <h2 className={styles.panelTitle}>ایجاد پلن جدید</h2>
-        </div>
-        <PlanForm />
-      </section>
-
-      <section className={styles.page}>
-        <h2 className={styles.panelTitle}>پلن‌های موجود</h2>
-
-        {plans.length === 0 ? (
-          <div className={styles.panel}>
-            <div className={styles.empty}>هنوز پلنی ثبت نشده است.</div>
+          <div>
+            <h2 className={styles.panelTitle}>پلن‌های اشتراک</h2>
+            <p className={styles.pageDesc}>
+              برای مشاهده و ویرایش تنظیمات هر پلن، روی کارت آن کلیک کن.
+            </p>
           </div>
-        ) : (
-          plans.map((plan) => (
-            <section className={styles.panel} key={plan.id}>
-              <div className={styles.panelHead}>
-                <div>
-                  <h3 className={styles.panelTitle}>{plan.name}</h3>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {PLAN_DEFINITIONS.map((definition) => {
+            const plan = planMap.get(definition.slug);
+            const price = plan?.price ?? definition.defaultPrice;
+            const duration = plan?.durationDays ?? definition.defaultDuration;
+
+            return (
+              <Link
+                key={definition.slug}
+                href={`/admin/plans/${definition.slug}`}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                  padding: 18,
+                  border: "1px solid var(--border)",
+                  borderRadius: 14,
+                  color: "inherit",
+                  textDecoration: "none",
+                  background: "var(--surface)",
+                  minHeight: 190,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <h3 className={styles.panelTitle}>{definition.name}</h3>
+                  <span>{plan ? (plan.isActive ? "فعال" : "غیرفعال") : "ثبت نشده"}</span>
+                </div>
+
+                <p className={styles.pageDesc}>{definition.description}</p>
+
+                <div style={{ marginTop: "auto" }}>
+                  <strong>{formatPrice(price)}</strong>
                   <p className={styles.pageDesc}>
-                    {plan.slug} · {formatPrice(plan.price)} · {plan.durationDays} روز
+                    {duration === 0
+                      ? "بدون انقضا"
+                      : `${new Intl.NumberFormat("fa-IR").format(duration)} روز`}
                   </p>
                   <p className={styles.pageDesc}>
-                    تعداد اشتراک‌های ثبت‌شده: {plan._count.subscriptions}
+                    {plan
+                      ? `تعداد اشتراک‌های ثبت‌شده: ${new Intl.NumberFormat("fa-IR").format(plan._count.subscriptions)}`
+                      : "برای تنظیم اولیه کلیک کن"}
                   </p>
                 </div>
-                <span>{plan.isActive ? "فعال" : "غیرفعال"}</span>
-              </div>
 
-              <PlanForm plan={plan} />
+                <span style={{ color: "var(--primary)", fontWeight: 600 }}>
+                  مشاهده و ویرایش ←
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-              <div className={styles.actions}>
-                <form action={togglePlanStatusAction}>
-                  <input type="hidden" name="id" value={plan.id} />
-                  <button type="submit" className="btn btn-ghost">
-                    {plan.isActive ? "غیرفعال کردن پلن" : "فعال کردن پلن"}
-                  </button>
-                </form>
-
-                <form action={deletePlanAction}>
-                  <input type="hidden" name="id" value={plan.id} />
-                  <button
-                    type="submit"
-                    className="btn btn-ghost"
-                    disabled={plan._count.subscriptions > 0}
-                    title={
-                      plan._count.subscriptions > 0
-                        ? "این پلن سابقه اشتراک دارد و قابل حذف نیست."
-                        : "حذف پلن"
-                    }
-                  >
-                    حذف پلن
-                  </button>
-                </form>
-              </div>
-            </section>
-          ))
-        )}
+      <section className={styles.panel}>
+        <h2 className={styles.panelTitle}>قواعد کلی اشتراک‌ها</h2>
+        <ul style={{ lineHeight: 2.2, paddingInlineStart: 22 }}>
+          <li>مدت اصلی پلن‌های پولی: ۳۰ روز</li>
+          <li>مهلت یادآوری پس از پایان: ۳ روز، بدون اعتبار مالی</li>
+          <li>مدت پلن آزمایشی: ۷ روز</li>
+          <li>پس از پایان آزمایش، گیم‌نت به پلن رایگان معرفی برمی‌گردد.</li>
+          <li>تغییر قیمت فقط برای خرید و تمدیدهای بعدی اعمال می‌شود.</li>
+          <li>حذف قابلیت یا کاهش محدودیت، اشتراک فعال را تا پایان دوره فعلی تغییر نمی‌دهد.</li>
+          <li>هیچ پلنی شامل مدیریت کارمند یا حساب مدیریتی چندنفره نیست.</li>
+        </ul>
       </section>
     </div>
   );
