@@ -1,0 +1,286 @@
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  color: var(--accent-text);
+  font-size: 0.9rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.55rem;
+}
+
+.description {
+  margin: 0.45rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.active,
+.inactive {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.active {
+  color: var(--st-free);
+  background: color-mix(in srgb, var(--st-free) 13%, transparent);
+}
+
+.inactive {
+  color: var(--st-off);
+  background: var(--hover);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.summary > div {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.summary span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.summary strong {
+  font-size: 1.1rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.section {
+  display: grid;
+  gap: 1rem;
+  padding: 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.section h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--c-accent);
+}
+
+.field input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.field small,
+.hint {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.sectionHeading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sectionHeading h2 {
+  margin-bottom: 0.3rem;
+}
+
+.hint {
+  margin: 0;
+}
+
+.groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.group {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.group h3 {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.7rem;
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+
+.checkItem:hover {
+  background: var(--hover);
+}
+
+.checkItem input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--c-main);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.saveButton,
+.cancelButton,
+.deactivateButton,
+.activateButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 0.65rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton {
+  border-color: var(--c-main);
+  background: var(--c-main);
+  color: #fff;
+}
+
+.cancelButton {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.deactivateButton {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.activateButton {
+  border-color: var(--c-main);
+  background: var(--c-main);
+  color: #fff;
+}
+
+.saveButton:hover,
+.activateButton:hover {
+  filter: brightness(1.08);
+}
+
+.cancelButton:hover,
+.deactivateButton:hover {
+  background: var(--hover);
+}
+
+@media (max-width: 700px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .full {
+    grid-column: auto;
+  }
+
+  .section {
+    padding: 1rem;
+  }
+
+  .checkGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions > * {
+    flex: 1;
+  }
+}

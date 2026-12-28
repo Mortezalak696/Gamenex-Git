@@ -105,6 +105,7 @@ const ALLOWED_FEATURES = [
   "renewSubscription",
   "upgradeSubscription",
   "remainingCredit",
+  "publicProfile",
 ] as const;
 
 function readText(formData: FormData, key: string) {
