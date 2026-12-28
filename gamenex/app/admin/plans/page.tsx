@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   savePlanAction,
   togglePlanStatusAction,
+  deletePlanAction,
 } from "@/lib/actions/plans";
 import styles from "@/components/admin/admin.module.css";
 
@@ -31,19 +32,10 @@ const CAPABILITY_OPTIONS = [
 ] as const;
 
 const DEFAULT_FEATURES = [
-  "publicProfile",
-  "gallery",
-  "devices",
-  "openingHours",
-  "timeTracking",
-  "savedCalculations",
-  "monthlyPackages",
-  "tournaments",
-  "playerRegistration",
-  "reviews",
-  "followers",
-  "basicReports",
-  "excelExport",
+  "publicProfile", "gallery", "devices", "openingHours",
+  "timeTracking", "savedCalculations", "monthlyPackages",
+  "tournaments", "playerRegistration", "reviews",
+  "followers", "basicReports", "excelExport",
 ];
 
 type PlanSettings = {
@@ -80,8 +72,7 @@ function getPlanSettings(value: unknown): PlanSettings {
 
   return {
     features,
-    consoles:
-      typeof limits.consoles === "number" ? limits.consoles : 0,
+    consoles: typeof limits.consoles === "number" ? limits.consoles : 0,
     pcs: typeof limits.pcs === "number" ? limits.pcs : 0,
     buffet: capabilities.buffet === true,
     billiards: capabilities.billiards === true,
@@ -104,15 +95,13 @@ function CheckOption({
   checked: boolean;
 }) {
   return (
-    <label
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        padding: "8px 0",
-        cursor: "pointer",
-      }}
-    >
+    <label style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      padding: "8px 0",
+      cursor: "pointer",
+    }}>
       <input
         type="checkbox"
         name={name}
@@ -145,84 +134,47 @@ function PlanForm({
       <div className={styles.grid2}>
         <div className={styles.field}>
           <label className={styles.label}>نام پلن</label>
-          <input
-            className={styles.input}
-            name="name"
-            required
-            minLength={2}
-            maxLength={60}
-            defaultValue={plan?.name ?? ""}
-            placeholder="مثلاً معمولی"
-          />
+          <input className={styles.input} name="name" required
+            minLength={2} maxLength={60}
+            defaultValue={plan?.name ?? ""} placeholder="مثلاً معمولی" />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>شناسه انگلیسی پلن</label>
-          <input
-            className={styles.input}
-            name="slug"
-            required
-            pattern="[a-z0-9-]{2,40}"
-            defaultValue={plan?.slug ?? ""}
-            placeholder="مثلاً normal"
-            dir="ltr"
-          />
+          <input className={styles.input} name="slug" required
+            pattern="[a-z0-9-]{2,40}" dir="ltr"
+            defaultValue={plan?.slug ?? ""} placeholder="مثلاً normal" />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>قیمت به تومان</label>
-          <input
-            className={styles.input}
-            name="price"
-            type="number"
-            min="0"
-            max="2000000000"
-            step="1"
-            required
-            defaultValue={plan?.price ?? 0}
-          />
+          <input className={styles.input} name="price" type="number"
+            min="0" max="2000000000" required
+            defaultValue={plan?.price ?? 0} />
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>مدت اصلی اشتراک به روز</label>
-          <input
-            className={styles.input}
-            name="durationDays"
-            type="number"
-            min="1"
-            max="365"
-            required
-            defaultValue={plan?.durationDays ?? 30}
-          />
-          <small>سه روز مهلت یادآوری جداگانه محاسبه خواهد شد.</small>
+          <input className={styles.input} name="durationDays" type="number"
+            min="1" max="365" required
+            defaultValue={plan?.durationDays ?? 30} />
+          <small>سه روز مهلت یادآوری جداگانه محاسبه می‌شود.</small>
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>حداکثر تعداد کنسول</label>
-          <input
-            className={styles.input}
-            name="maxConsoles"
-            type="number"
-            min="0"
-            max="1000"
-            required
-            defaultValue={settings.consoles}
-          />
-          <small>عدد صفر یعنی بدون محدودیت پلنی.</small>
+          <input className={styles.input} name="maxConsoles" type="number"
+            min="0" max="1000" required
+            defaultValue={settings.consoles} />
+          <small>صفر یعنی بدون محدودیت پلنی.</small>
         </div>
 
         <div className={styles.field}>
           <label className={styles.label}>حداکثر تعداد PC / سیستم</label>
-          <input
-            className={styles.input}
-            name="maxPcs"
-            type="number"
-            min="0"
-            max="1000"
-            required
-            defaultValue={settings.pcs}
-          />
-          <small>عدد صفر یعنی بدون محدودیت پلنی.</small>
+          <input className={styles.input} name="maxPcs" type="number"
+            min="0" max="1000" required
+            defaultValue={settings.pcs} />
+          <small>صفر یعنی بدون محدودیت پلنی.</small>
         </div>
       </div>
 
@@ -232,12 +184,8 @@ function PlanForm({
         </div>
         <div className={styles.grid2}>
           {FEATURE_OPTIONS.map(([key, label]) => (
-            <CheckOption
-              key={key}
-              name="features"
-              label={label}
-              checked={settings.features.includes(key)}
-            />
+            <CheckOption key={key} name="features" label={label}
+              checked={settings.features.includes(key)} />
           ))}
         </div>
       </section>
@@ -248,12 +196,9 @@ function PlanForm({
         </div>
         <div className={styles.grid2}>
           {CAPABILITY_OPTIONS.map(([key, label]) => (
-            <CheckOption
-              key={key}
-              name={`capability_${key}`}
+            <CheckOption key={key} name={`capability_${key}`}
               label={label}
-              checked={settings[key]}
-            />
+              checked={settings[key as keyof PlanSettings] as boolean} />
           ))}
         </div>
       </section>
@@ -285,7 +230,7 @@ export default async function AdminPlansPage() {
         <div>
           <h1 className={styles.pageTitle}>مدیریت پلن‌های اشتراک</h1>
           <p className={styles.pageDesc}>
-            مدیریت قیمت، مدت، امکانات و محدودیت‌های پلن‌های گیم‌نت‌ها
+            مدیریت قیمت، مدت، امکانات و محدودیت‌های پلن‌ها
           </p>
         </div>
       </header>
@@ -302,9 +247,7 @@ export default async function AdminPlansPage() {
 
         {plans.length === 0 ? (
           <div className={styles.panel}>
-            <div className={styles.empty}>
-              هنوز پلنی ثبت نشده است.
-            </div>
+            <div className={styles.empty}>هنوز پلنی ثبت نشده است.</div>
           </div>
         ) : (
           plans.map((plan) => (
@@ -313,25 +256,41 @@ export default async function AdminPlansPage() {
                 <div>
                   <h3 className={styles.panelTitle}>{plan.name}</h3>
                   <p className={styles.pageDesc}>
-                    {plan.slug} · {formatPrice(plan.price)} ·{" "}
-                    {plan.durationDays} روز
+                    {plan.slug} · {formatPrice(plan.price)} · {plan.durationDays} روز
                   </p>
                   <p className={styles.pageDesc}>
                     تعداد اشتراک‌های ثبت‌شده: {plan._count.subscriptions}
                   </p>
                 </div>
-
                 <span>{plan.isActive ? "فعال" : "غیرفعال"}</span>
               </div>
 
               <PlanForm plan={plan} />
 
-              <form action={togglePlanStatusAction} className={styles.actions}>
-                <input type="hidden" name="id" value={plan.id} />
-                <button type="submit" className="btn btn-ghost">
-                  {plan.isActive ? "غیرفعال کردن پلن" : "فعال کردن پلن"}
-                </button>
-              </form>
+              <div className={styles.actions}>
+                <form action={togglePlanStatusAction}>
+                  <input type="hidden" name="id" value={plan.id} />
+                  <button type="submit" className="btn btn-ghost">
+                    {plan.isActive ? "غیرفعال کردن پلن" : "فعال کردن پلن"}
+                  </button>
+                </form>
+
+                <form action={deletePlanAction}>
+                  <input type="hidden" name="id" value={plan.id} />
+                  <button
+                    type="submit"
+                    className="btn btn-ghost"
+                    disabled={plan._count.subscriptions > 0}
+                    title={
+                      plan._count.subscriptions > 0
+                        ? "این پلن سابقه اشتراک دارد و قابل حذف نیست."
+                        : "حذف پلن"
+                    }
+                  >
+                    حذف پلن
+                  </button>
+                </form>
+              </div>
             </section>
           ))
         )}
