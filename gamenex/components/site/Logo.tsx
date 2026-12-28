@@ -1,24 +1,37 @@
-import { Gamepad2 } from "lucide-react";
+
+import Image from "next/image";
 
 export default function Logo({ size = 38 }: { size?: number }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.6rem" }}>
-      <span
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "0.6rem",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <Image
+        src="/brand/logo.png"
+        alt=""
+        width={size}
+        height={size}
+        priority
         style={{
           width: size,
           height: size,
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: 10,
-          background: "linear-gradient(135deg, var(--c-main), var(--c-deep))",
-          color: "var(--on-main)",
+          objectFit: "contain",
+        }}
+      />
+
+      <span
+        style={{
+          fontWeight: 800,
+          fontSize: "1.2rem",
+          letterSpacing: "0.02em",
         }}
       >
-        <Gamepad2 size={Math.round(size * 0.58)} />
-      </span>
-      <span style={{ fontWeight: 800, fontSize: "1.2rem", letterSpacing: "0.02em" }}>
-        GameNex
+        Gamer Club
       </span>
     </span>
   );
