@@ -7,38 +7,45 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 
+const ALLOWED_FEATURES = [
+  "publicProfile",
+  "gallery",
+  "devices",
+  "openingHours",
+  "timeTracking",
+  "savedCalculations",
+  "monthlyPackages",
+  "tournaments",
+  "playerRegistration",
+  "reviews",
+  "followers",
+  "basicReports",
+  "excelExport",
+] as const;
+
+const CAPABILITIES = [
+  "buffet",
+  "billiards",
+  "foosball",
+  "boardGames",
+] as const;
+
 function readText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
 
 function readNumber(formData: FormData, key: string) {
   const value = Number(formData.get(key));
+
   if (!Number.isSafeInteger(value)) {
     throw new Error("مقدار عددی معتبر نیست.");
   }
+
   return value;
 }
 
-function readFeatures(formData: FormData): Prisma.InputJsonValue {
-  const raw = readText(formData, "features");
-
-  if (!raw || raw.length > 20000) {
-    throw new Error("اطلاعات امکانات پلن معتبر نیست.");
-  }
-
-  let parsed: unknown;
-
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw new Error("ساختار JSON امکانات معتبر نیست.");
-  }
-
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("امکانات باید یک شیء JSON باشند.");
-  }
-
-  return parsed as Prisma.InputJsonValue;
+function readCheckbox(formData: FormData, key: string) {
+  return formData.get(key) === "on";
 }
 
 function validatePlan(formData: FormData) {
@@ -46,14 +53,15 @@ function validatePlan(formData: FormData) {
   const slug = readText(formData, "slug").toLowerCase();
   const durationDays = readNumber(formData, "durationDays");
   const price = readNumber(formData, "price");
-  const features = readFeatures(formData);
+  const consoles = readNumber(formData, "maxConsoles");
+  const pcs = readNumber(formData, "maxPcs");
 
   if (name.length < 2 || name.length > 60) {
     throw new Error("نام پلن باید بین ۲ تا ۶۰ حرف باشد.");
   }
 
   if (!/^[a-z0-9-]{2,40}$/.test(slug)) {
-    throw new Error("شناسه پلن باید انگلیسی و شامل حروف کوچک، عدد یا خط تیره باشد.");
+    throw new Error("شناسه پلن باید انگلیسی و معتبر باشد.");
   }
 
   if (durationDays < 1 || durationDays > 365) {
@@ -64,7 +72,45 @@ function validatePlan(formData: FormData) {
     throw new Error("قیمت پلن معتبر نیست.");
   }
 
-  return { name, slug, durationDays, price, features };
+  if (
+    consoles < 0 ||
+    pcs < 0 ||
+    consoles > 1000 ||
+    pcs > 1000
+  ) {
+    throw new Error("محدودیت دستگاه‌ها معتبر نیست.");
+  }
+
+  const selectedFeatures = formData
+    .getAll("features")
+    .map(String)
+    .filter((feature) =>
+      (ALLOWED_FEATURES as readonly string[]).includes(feature),
+    );
+
+  const capabilities = Object.fromEntries(
+    CAPABILITIES.map((capability) => [
+      capability,
+      readCheckbox(formData, `capability_${capability}`),
+    ]),
+  );
+
+  const features: Prisma.InputJsonValue = {
+    features: [...new Set(selectedFeatures)],
+    limits: {
+      consoles: consoles === 0 ? null : consoles,
+      pcs: pcs === 0 ? null : pcs,
+    },
+    capabilities,
+  };
+
+  return {
+    name,
+    slug,
+    durationDays,
+    price,
+    features,
+  };
 }
 
 export async function savePlanAction(formData: FormData) {
@@ -75,7 +121,7 @@ export async function savePlanAction(formData: FormData) {
   if (id) {
     const existing = await prisma.subscriptionPlan.findUnique({
       where: { id },
-      select: { id: true, name: true, slug: true, price: true },
+      select: { id: true },
     });
 
     if (!existing) {
@@ -100,12 +146,15 @@ export async function savePlanAction(formData: FormData) {
       },
     });
   } else {
-    const sortOrder = await prisma.subscriptionPlan.count();
+    const lastPlan = await prisma.subscriptionPlan.findFirst({
+      orderBy: { sortOrder: "desc" },
+      select: { sortOrder: true },
+    });
 
     const created = await prisma.subscriptionPlan.create({
       data: {
         ...data,
-        sortOrder,
+        sortOrder: (lastPlan?.sortOrder ?? -1) + 1,
         isActive: true,
       },
       select: { id: true },
