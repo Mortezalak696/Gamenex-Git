@@ -1,9 +1,10 @@
+
 import type { Locale } from "@/lib/prefs";
 
 export const fa = {
   login: {
     title: "ورود به حساب",
-    subtitle: "به GameNex خوش آمدید",
+    subtitle: "به گیمر کلاب خوش آمدید",
     identifier: "موبایل یا ایمیل",
     password: "رمز عبور",
     submit: "ورود",
@@ -13,7 +14,7 @@ export const fa = {
     forgotPassword: "فراموشی رمز عبور",
   },
   chooser: {
-    title: "ثبت‌نام در GameNex",
+    title: "ثبت‌نام در گیمر کلاب",
     subtitle: "نوع حساب خود را انتخاب کنید",
     ownerTitle: "صاحب گیم‌نت هستم",
     ownerText: "گیم‌نت خود را ثبت می‌کنم و با پنل مدیریت آن را اداره می‌کنم.",
@@ -74,7 +75,7 @@ export type AuthDict = typeof fa;
 export const en: AuthDict = {
   login: {
     title: "Log in",
-    subtitle: "Welcome to GameNex",
+    subtitle: "Welcome to Gamer Club",
     identifier: "Mobile or email",
     password: "Password",
     submit: "Log in",
@@ -84,7 +85,7 @@ export const en: AuthDict = {
     forgotPassword: "Forgot password?",
   },
   chooser: {
-    title: "Sign up for GameNex",
+    title: "Sign up for Gamer Club",
     subtitle: "Choose your account type",
     ownerTitle: "I own a gaming center",
     ownerText: "I will register my center and manage it with the management panel.",

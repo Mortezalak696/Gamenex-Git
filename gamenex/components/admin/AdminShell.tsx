@@ -106,7 +106,7 @@ export default function AdminShell({
 
       <aside className={`${styles.sidebar} ${open ? styles.sideOpen : ""}`}>
         <div className={styles.sideBrand}>
-          <Link href="/admin" onClick={close} aria-label="GameNex">
+          <Link href="/admin" onClick={close} aria-label="Gamer Club">
             <Logo />
           </Link>
 
