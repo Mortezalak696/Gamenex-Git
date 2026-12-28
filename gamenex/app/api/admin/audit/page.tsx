@@ -8,7 +8,9 @@ import styles from "@/components/admin/admin.module.css";
 
 const PAGE_SIZE = 30;
 
-type Props = { searchParams: Promise<{ page?: string }> };
+type Props = {
+  searchParams: Promise<{ page?: string }>;
+};
 
 export default async function AuditPage({ searchParams }: Props) {
   await requireAdmin("audit.view");
@@ -23,8 +25,17 @@ export default async function AuditPage({ searchParams }: Props) {
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: {
-        actor: { select: { firstName: true, lastName: true } },
-        gameCenter: { select: { name: true } },
+        actor: {
+          select: {
+            firstName: true,
+            lastName: true,
+          },
+        },
+        gameCenter: {
+          select: {
+            name: true,
+          },
+        },
       },
     }),
   ]);
@@ -34,12 +45,6 @@ export default async function AuditPage({ searchParams }: Props) {
   return (
     <div className={styles.page}>
       <div className={styles.pageHead}>
-        <Link
-  href="/api/admin/audit/export"
-  className={styles.pagerLink}
->
-  دانلود خروجی اکسل
-</Link>
         <div>
           <h1 className={styles.pageTitle}>گزارش فعالیت‌ها</h1>
           <p className={styles.pageDesc}>
@@ -72,22 +77,34 @@ export default async function AuditPage({ searchParams }: Props) {
                 <th>جزئیات</th>
               </tr>
             </thead>
+
             <tbody>
-              {logs.map((l) => (
-                <tr key={l.id}>
-                  <td>{formatDateTime(l.createdAt)}</td>
+              {logs.map((log) => (
+                <tr key={log.id}>
+                  <td>{formatDateTime(log.createdAt)}</td>
+
                   <td>
-                    {l.actor
-                      ? `${l.actor.firstName} ${l.actor.lastName}`
+                    {log.actor
+                      ? `${log.actor.firstName} ${log.actor.lastName}`
                       : "سیستم"}
                   </td>
+
                   <td className={styles.cellMain}>
-                    {auditLabel(l.action)}
+                    {auditLabel(log.action)}
                   </td>
-                  <td>{l.gameCenter?.name ?? l.entity ?? "—"}</td>
-                  <td className={styles.ltr}>{l.ip ?? "—"}</td>
+
+                  <td>
+                    {log.gameCenter?.name ?? log.entity ?? "—"}
+                  </td>
+
+                  <td className={styles.ltr}>
+                    {log.ip ?? "—"}
+                  </td>
+
                   <td className={`${styles.cellSub} ${styles.ltr}`}>
-                    {l.meta ? JSON.stringify(l.meta).slice(0, 120) : "—"}
+                    {log.meta
+                      ? JSON.stringify(log.meta).slice(0, 120)
+                      : "—"}
                   </td>
                 </tr>
               ))}
