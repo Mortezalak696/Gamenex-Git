@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/prefs";
 
 export const fa = {
   meta: {
-    title: "GameNex | سامانه مدیریت هوشمند گیم‌نت",
+    title: "گیمر کلاب | سامانه مدیریت هوشمند گیم‌نت",
     description:
       "مدیریت دستگاه‌ها، سانس‌ها، مشتریان، فروش و گزارش مالی گیم‌نت در یک پنل.",
   },
@@ -47,7 +47,7 @@ export const fa = {
     { title: "برای همه دستگاه‌ها", text: "سازگار با موبایل، تبلت و نمایشگرهای کوچک و بزرگ." },
   ],
   why: {
-    eyebrow: "چرا GameNex",
+    eyebrow: "چرا گیمر کلاب",
     title: "ساخته‌شده برای کار روزانه گیم‌نت",
     text: "سه اصل که در طراحی سامانه رعایت شده است.",
     items: [
@@ -106,14 +106,14 @@ export const fa = {
   },
   about: {
     eyebrow: "درباره ما",
-    title: "درباره GameNex",
-    text: "GameNex برای این ساخته شد که صاحبان گیم‌نت به‌جای دفتر و ماشین‌حساب، با یک پنل مطمئن و ساده مجموعه‌شان را اداره کنند. هدف ما محصولی است که هم برای گیم‌نت کوچک محله و هم برای مجموعه‌های بزرگ‌تر جواب بدهد.",
+    title: "درباره گیمر کلاب",
+    text: "گیمر کلاب برای این ساخته شد که صاحبان گیم‌نت به‌جای دفتر و ماشین‌حساب، با یک پنل مطمئن و ساده مجموعه‌شان را اداره کنند. هدف ما محصولی است که هم برای گیم‌نت کوچک محله و هم برای مجموعه‌های بزرگ‌تر جواب بدهد.",
   },
   faq: {
     eyebrow: "سوالات متداول",
     title: "پاسخ سوال‌های رایج",
     items: [
-      { q: "GameNex چیست؟", a: "یک سامانه آنلاین برای مدیریت گیم‌نت: دستگاه‌ها، سانس‌ها، مشتریان، رزروها، فروش، مالی، کارکنان و گزارش‌ها در یک پنل." },
+      { q: "گیمر کلاب چیست؟", a: "یک سامانه آنلاین برای مدیریت گیم‌نت: دستگاه‌ها، سانس‌ها، مشتریان، رزروها، فروش، مالی، کارکنان و گزارش‌ها در یک پنل." },
       { q: "برای چه گیم‌نت‌هایی مناسب است؟", a: "برای گیم‌نت‌های کوچک، متوسط و بزرگ. تعداد دستگاه و کارمند مجاز در هر پلن متفاوت تعریف می‌شود." },
       { q: "قیمت اشتراک چقدر است؟", a: "سه پلن ماهانه، سه‌ماهه و سالانه داریم. قیمت‌ها به‌زودی اعلام می‌شود." },
       { q: "اگر اشتراکم تمام شود اطلاعاتم از بین می‌رود؟", a: "خیر. سوابق مالی، مشتریان و دستگاه‌های شما حفظ می‌شود و فقط دسترسی به امکانات مدیریتی تا تمدید محدود می‌شود." },
@@ -125,13 +125,13 @@ export const fa = {
     button: "شروع کنید",
   },
   footer: {
-    about: "GameNex سامانه مدیریت هوشمند گیم‌نت‌هاست؛ از کنترل سانس و دستگاه‌ها تا فروش، رزرو و گزارش مالی، همه در یک پنل.",
+    about: "گیمر کلاب سامانه مدیریت هوشمند گیم‌نت‌هاست؛ از کنترل سانس و دستگاه‌ها تا فروش، رزرو و گزارش مالی، همه در یک پنل.",
     linksTitle: "لینک‌های سایت",
     links: { home: "خانه", features: "امکانات", pricing: "پلن‌ها", learn: "آموزش‌ها" },
     helpTitle: "راهنما",
     help: { faq: "سوالات متداول", terms: "قوانین و مقررات", privacy: "حریم خصوصی", about: "درباره ما" },
     contactTitle: "ارتباط با ما",
-    contact: { email: "info@example.com", phone: "۰۹۱۲۰۰۰۰۰۰۰", address: "ایران، آدرس شما" },
+    contact: { email: "info@gamer-club.ir", phone: "۰۹۱۲۰۰۰۰۰۰۰", address: "ایران، آدرس شما" },
     socials: { telegram: "تلگرام", instagram: "اینستاگرام", aparat: "آپارات" },
     badge1: "جای نماد اعتماد الکترونیکی",
     badge2: "جای نماد دوم",
@@ -143,7 +143,7 @@ export type Dictionary = typeof fa;
 
 export const en: Dictionary = {
   meta: {
-    title: "GameNex | Smart gaming center management",
+    title: "Gamer Club | Smart gaming center management",
     description:
       "Manage devices, sessions, customers, sales and financial reports of your gaming center in one panel.",
   },
@@ -188,7 +188,7 @@ export const en: Dictionary = {
     { title: "Works on every device", text: "Responsive on phones, tablets and small or large screens." },
   ],
   why: {
-    eyebrow: "Why GameNex",
+    eyebrow: "Why Gamer Club",
     title: "Built for the daily work of a gaming center",
     text: "Three principles followed throughout the design.",
     items: [
@@ -247,14 +247,14 @@ export const en: Dictionary = {
   },
   about: {
     eyebrow: "About",
-    title: "About GameNex",
-    text: "GameNex was built so gaming center owners can run their business with a reliable, simple panel instead of notebooks and calculators. Our goal is a product that works for a small neighborhood center and for larger businesses alike.",
+    title: "About Gamer Club",
+    text: "Gamer Club was built so gaming center owners can run their business with a reliable, simple panel instead of notebooks and calculators. Our goal is a product that works for a small neighborhood center and for larger businesses alike.",
   },
   faq: {
     eyebrow: "FAQ",
     title: "Answers to common questions",
     items: [
-      { q: "What is GameNex?", a: "An online system for managing a gaming center: devices, sessions, customers, reservations, sales, finance, staff and reports in one panel." },
+      { q: "What is Gamer Club?", a: "An online system for managing a gaming center: devices, sessions, customers, reservations, sales, finance, staff and reports in one panel." },
       { q: "Which gaming centers is it for?", a: "Small, medium and large centers. The number of devices and staff allowed is defined per plan." },
       { q: "How much does a subscription cost?", a: "We offer monthly, quarterly and yearly plans. Prices will be announced soon." },
       { q: "Is my data lost if my subscription ends?", a: "No. Your financial records, customers and devices are kept, and only access to management features is limited until you renew." },
@@ -266,13 +266,13 @@ export const en: Dictionary = {
     button: "Get started",
   },
   footer: {
-    about: "GameNex is a smart management system for gaming centers: from session and device control to sales, reservations and financial reports, all in one panel.",
+    about: "Gamer Club is a smart management system for gaming centers: from session and device control to sales, reservations and financial reports, all in one panel.",
     linksTitle: "Site links",
     links: { home: "Home", features: "Features", pricing: "Plans", learn: "Tutorials" },
     helpTitle: "Help",
     help: { faq: "FAQ", terms: "Terms of service", privacy: "Privacy policy", about: "About" },
     contactTitle: "Contact",
-    contact: { email: "info@example.com", phone: "+98 912 000 0000", address: "Iran, your address" },
+    contact: { email: "info@gamer-club.ir", phone: "+98 912 000 0000", address: "Iran, your address" },
     socials: { telegram: "Telegram", instagram: "Instagram", aparat: "Aparat" },
     badge1: "Trust badge placeholder",
     badge2: "Second badge placeholder",
