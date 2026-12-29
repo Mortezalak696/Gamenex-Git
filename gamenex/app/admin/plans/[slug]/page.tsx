@@ -1,4 +1,4 @@
-
+```tsx
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -7,168 +7,150 @@ import {
   savePlanAction,
   togglePlanStatusAction,
 } from "@/lib/actions/plans";
+import {
+  formatAdminDate,
+  formatAdminNumber,
+  getAdminLocale,
+  getAdminMessages,
+} from "@/lib/admin-i18n";
 import styles from "./page.module.css";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const PLAN_NAMES: Record<string, string> = {
-  "free-intro": "رایگان معرفی",
-  "free-trial": "رایگان آزمایشی",
-  normal: "معمولی",
-  pro: "پرو",
-  "pro-plus": "پرو پلاس",
+const PLAN_NAMES: Record<string, { fa: string; en: string }> = {
+  "free-intro": { fa: "رایگان معرفی", en: "Free introductory" },
+  "free-trial": { fa: "رایگان آزمایشی", en: "Free trial" },
+  normal: { fa: "معمولی", en: "Normal" },
+  pro: { fa: "پرو", en: "Pro" },
+  "pro-plus": { fa: "پرو پلاس", en: "Pro Plus" },
 };
 
 const FEATURE_GROUPS = [
   {
-    title: "پروفایل عمومی",
+    title: { fa: "پروفایل عمومی", en: "Public profile" },
     items: [
-      ["publicProfile", "نمایش پروفایل عمومی"],
-      ["logo", "لوگو"],
-      ["banner", "بنر"],
-      ["gallery", "گالری تصاویر"],
-      ["editDescription", "ویرایش توضیحات"],
-      ["location", "موقعیت مکانی"],
-      ["contact", "اطلاعات تماس"],
-      ["openingHours", "ساعات کاری"],
-      ["publicFacilities", "امکانات عمومی"],
+      ["publicProfile", "نمایش پروفایل عمومی", "Public profile visibility"],
+      ["logo", "لوگو", "Logo"],
+      ["banner", "بنر", "Banner"],
+      ["gallery", "گالری تصاویر", "Image gallery"],
+      ["editDescription", "ویرایش توضیحات", "Edit description"],
+      ["location", "موقعیت مکانی", "Location"],
+      ["contact", "اطلاعات تماس", "Contact information"],
+      ["openingHours", "ساعات کاری", "Opening hours"],
+      ["publicFacilities", "امکانات عمومی", "Public facilities"],
     ],
   },
   {
-    title: "دستگاه‌ها",
+    title: { fa: "دستگاه‌ها", en: "Devices" },
     items: [
-      ["addConsole", "افزودن کنسول"],
-      ["addPc", "افزودن کامپیوتر"],
-      ["editDevices", "ویرایش دستگاه‌ها"],
-      ["deviceAvailability", "وضعیت در دسترس بودن دستگاه"],
-      ["repairStatus", "وضعیت تعمیر دستگاه"],
-      ["deviceCategories", "دسته‌بندی دستگاه‌ها"],
-      ["controllerTracking", "مدیریت دسته‌های بازی"],
+      ["addConsole", "افزودن کنسول", "Add consoles"],
+      ["addPc", "افزودن کامپیوتر", "Add PCs"],
+      ["editDevices", "ویرایش دستگاه‌ها", "Edit devices"],
+      ["deviceAvailability", "وضعیت در دسترس بودن دستگاه", "Device availability"],
+      ["repairStatus", "وضعیت تعمیر دستگاه", "Device repair status"],
+      ["deviceCategories", "دسته‌بندی دستگاه‌ها", "Device categories"],
+      ["controllerTracking", "مدیریت دسته‌های بازی", "Controller management"],
     ],
   },
   {
-    title: "مدیریت زمان و محاسبات",
+    title: { fa: "مدیریت زمان و محاسبات", en: "Time and billing" },
     items: [
-      ["startEndSession", "شروع و پایان سانس"],
-      ["autoCalculate", "محاسبه خودکار هزینه"],
-      ["pcHourlyRate", "تعرفه ساعتی کامپیوتر"],
-      ["consoleHourlyRate", "تعرفه ساعتی کنسول"],
-      ["peakPricing", "تعرفه ساعات شلوغ"],
-      ["hourlyPackages", "پکیج ساعتی"],
-      ["dailyPackages", "پکیج روزانه"],
-      ["weeklyPackages", "پکیج هفتگی"],
-      ["monthlyPackages", "پکیج ماهانه"],
-      ["packageDiscounts", "تخفیف پکیج‌ها"],
-      ["saveCalculations", "ذخیره محاسبات"],
-      ["calculationHistory", "تاریخچه محاسبات"],
+      ["startEndSession", "شروع و پایان سانس", "Start and end sessions"],
+      ["autoCalculate", "محاسبه خودکار هزینه", "Automatic cost calculation"],
+      ["pcHourlyRate", "تعرفه ساعتی کامپیوتر", "PC hourly rate"],
+      ["consoleHourlyRate", "تعرفه ساعتی کنسول", "Console hourly rate"],
+      ["peakPricing", "تعرفه ساعات شلوغ", "Peak-hour pricing"],
+      ["hourlyPackages", "پکیج ساعتی", "Hourly packages"],
+      ["dailyPackages", "پکیج روزانه", "Daily packages"],
+      ["weeklyPackages", "پکیج هفتگی", "Weekly packages"],
+      ["monthlyPackages", "پکیج ماهانه", "Monthly packages"],
+      ["packageDiscounts", "تخفیف پکیج‌ها", "Package discounts"],
+      ["saveCalculations", "ذخیره محاسبات", "Save calculations"],
+      ["calculationHistory", "تاریخچه محاسبات", "Calculation history"],
     ],
   },
   {
-    title: "تورنمنت",
+    title: { fa: "تورنمنت", en: "Tournaments" },
     items: [
-      ["createTournament", "ایجاد تورنمنت"],
-      ["tournamentEntryFee", "هزینه ورود تورنمنت"],
-      ["tournamentCapacity", "ظرفیت تورنمنت"],
-      ["playerRegistration", "ثبت‌نام بازیکنان"],
-      ["waitlist", "لیست انتظار"],
-      ["knockoutBracket", "جدول حذفی"],
-      ["groupStage", "مرحله گروهی"],
-      ["tournamentResults", "ثبت نتایج"],
-      ["resultAppeals", "اعتراض به نتایج"],
-      ["tournamentHistory", "تاریخچه تورنمنت"],
+      ["createTournament", "ایجاد تورنمنت", "Create tournaments"],
+      ["tournamentEntryFee", "هزینه ورود تورنمنت", "Tournament entry fee"],
+      ["tournamentCapacity", "ظرفیت تورنمنت", "Tournament capacity"],
+      ["playerRegistration", "ثبت‌نام بازیکنان", "Player registration"],
+      ["waitlist", "لیست انتظار", "Waitlist"],
+      ["knockoutBracket", "جدول حذفی", "Knockout bracket"],
+      ["groupStage", "مرحله گروهی", "Group stage"],
+      ["tournamentResults", "ثبت نتایج", "Record results"],
+      ["resultAppeals", "اعتراض به نتایج", "Result appeals"],
+      ["tournamentHistory", "تاریخچه تورنمنت", "Tournament history"],
     ],
   },
   {
-    title: "تعامل با بازیکنان",
+    title: { fa: "تعامل با بازیکنان", en: "Player engagement" },
     items: [
-      ["comments", "نظرات بازیکنان"],
-      ["replyToComments", "پاسخ به نظرات"],
-      ["ratings", "امتیازدهی"],
-      ["followers", "دنبال‌کنندگان"],
-      ["likes", "پسندیدن"],
-      ["playerVisitHistory", "تاریخچه بازدید بازیکنان"],
-      ["reservations", "رزرو"],
+      ["comments", "نظرات بازیکنان", "Player comments"],
+      ["replyToComments", "پاسخ به نظرات", "Reply to comments"],
+      ["ratings", "امتیازدهی", "Ratings"],
+      ["followers", "دنبال‌کنندگان", "Followers"],
+      ["likes", "پسندیدن", "Likes"],
+      ["playerVisitHistory", "تاریخچه بازدید بازیکنان", "Player visit history"],
+      ["reservations", "رزرو", "Reservations"],
     ],
   },
   {
-    title: "بوفه و امکانات جانبی",
+    title: { fa: "بوفه و امکانات جانبی", en: "Buffet and additional facilities" },
     items: [
-      ["buffet", "مدیریت بوفه"],
-      ["buffetProducts", "محصولات بوفه"],
-      ["buffetPrices", "قیمت‌گذاری محصولات"],
-      ["buffetOrders", "سفارش‌های بوفه"],
-      ["automaticOrderInvoice", "صدور خودکار فاکتور سفارش"],
-      ["billiards", "بیلیارد"],
-      ["foosball", "فوتبال‌دستی"],
-      ["boardGames", "بازی‌های رومیزی"],
+      ["buffet", "مدیریت بوفه", "Buffet management"],
+      ["buffetProducts", "محصولات بوفه", "Buffet products"],
+      ["buffetPrices", "قیمت‌گذاری محصولات", "Product pricing"],
+      ["buffetOrders", "سفارش‌های بوفه", "Buffet orders"],
+      ["automaticOrderInvoice", "صدور خودکار فاکتور سفارش", "Automatic order invoices"],
+      ["billiards", "بیلیارد", "Billiards"],
+      ["foosball", "فوتبال‌دستی", "Foosball"],
+      ["boardGames", "بازی‌های رومیزی", "Board games"],
     ],
   },
   {
-    title: "گزارش‌ها و سوابق",
+    title: { fa: "گزارش‌ها و سوابق", en: "Reports and records" },
     items: [
-      ["dailyIncomeReport", "گزارش درآمد روزانه"],
-      ["monthlyIncomeReport", "گزارش درآمد ماهانه"],
-      ["playHoursReport", "گزارش ساعات بازی"],
-      ["consoleUsageReport", "گزارش استفاده از کنسول"],
-      ["pcUsageReport", "گزارش استفاده از کامپیوتر"],
-      ["bestSellingProductsReport", "گزارش محصولات پرفروش"],
-      ["tournamentReport", "گزارش تورنمنت‌ها"],
-      ["playersReport", "گزارش بازیکنان"],
-      ["excelExport", "خروجی اکسل"],
-      ["activityHistory", "تاریخچه فعالیت‌ها"],
+      ["dailyIncomeReport", "گزارش درآمد روزانه", "Daily income report"],
+      ["monthlyIncomeReport", "گزارش درآمد ماهانه", "Monthly income report"],
+      ["playHoursReport", "گزارش ساعات بازی", "Playtime report"],
+      ["consoleUsageReport", "گزارش استفاده از کنسول", "Console usage report"],
+      ["pcUsageReport", "گزارش استفاده از کامپیوتر", "PC usage report"],
+      ["bestSellingProductsReport", "گزارش محصولات پرفروش", "Best-selling products report"],
+      ["tournamentReport", "گزارش تورنمنت‌ها", "Tournament report"],
+      ["playersReport", "گزارش بازیکنان", "Player report"],
+      ["excelExport", "خروجی اکسل", "Excel export"],
+      ["activityHistory", "تاریخچه فعالیت‌ها", "Activity history"],
     ],
   },
   {
-    title: "اشتراک و پرداخت",
+    title: { fa: "اشتراک و پرداخت", en: "Subscription and payments" },
     items: [
-      ["currentPlanInfo", "نمایش پلن فعلی"],
-      ["subscriptionExpiry", "نمایش تاریخ انقضای اشتراک"],
-      ["paymentHistory", "تاریخچه پرداخت‌ها"],
-      ["renewSubscription", "تمدید اشتراک"],
-      ["upgradeSubscription", "ارتقای اشتراک"],
-      ["remainingCredit", "اعتبار باقی‌مانده برای ارتقا"],
+      ["currentPlanInfo", "نمایش پلن فعلی", "Current plan information"],
+      ["subscriptionExpiry", "نمایش تاریخ انقضای اشتراک", "Subscription expiry date"],
+      ["paymentHistory", "تاریخچه پرداخت‌ها", "Payment history"],
+      ["renewSubscription", "تمدید اشتراک", "Renew subscription"],
+      ["upgradeSubscription", "ارتقای اشتراک", "Upgrade subscription"],
+      ["remainingCredit", "اعتبار باقی‌مانده برای ارتقا", "Remaining upgrade credit"],
     ],
   },
 ] as const;
 
-const GAME_CENTER_STATUS: Record<string, string> = {
-  PENDING: "در انتظار بررسی",
-  APPROVED: "تأیید شده",
-  REJECTED: "رد شده",
-  SUSPENDED: "تعلیق شده",
-  ACTIVE: "فعال",
-  INACTIVE: "غیرفعال",
-};
-
-const REVIEW_STATUS: Record<string, string> = {
-  NOT_SUBMITTED: "ارسال نشده",
-  PENDING: "در انتظار بررسی",
-  APPROVED: "تأیید شده",
-  REJECTED: "رد شده",
-};
-
-const OWNER_STATUS: Record<string, string> = {
-  NOT_REQUIRED: "نیازی نیست",
-  PENDING: "در انتظار تأیید",
-  APPROVED: "تأیید شده",
-  REJECTED: "رد شده",
-  EXPIRED: "منقضی شده",
-  CANCELED: "لغو شده",
-};
-
-const OPERATIONAL_STATUS: Record<string, string> = {
-  ACTIVE: "فعال",
-  INACTIVE: "غیرفعال",
-  SUSPENDED: "تعلیق شده",
-};
-
-const SUBSCRIPTION_STATUS: Record<string, string> = {
-  PENDING_PAYMENT: "در انتظار پرداخت",
-  ACTIVE: "فعال",
-  EXPIRED: "منقضی شده",
-  CANCELED: "لغو شده",
+const STATUS_LABELS: Record<string, { fa: string; en: string }> = {
+  PENDING: { fa: "در انتظار بررسی", en: "Pending review" },
+  APPROVED: { fa: "تأیید شده", en: "Approved" },
+  REJECTED: { fa: "رد شده", en: "Rejected" },
+  SUSPENDED: { fa: "تعلیق شده", en: "Suspended" },
+  ACTIVE: { fa: "فعال", en: "Active" },
+  INACTIVE: { fa: "غیرفعال", en: "Inactive" },
+  NOT_SUBMITTED: { fa: "ارسال نشده", en: "Not submitted" },
+  NOT_REQUIRED: { fa: "نیازی نیست", en: "Not required" },
+  EXPIRED: { fa: "منقضی شده", en: "Expired" },
+  CANCELED: { fa: "لغو شده", en: "Canceled" },
+  PENDING_PAYMENT: { fa: "در انتظار پرداخت", en: "Pending payment" },
 };
 
 function readFeatureConfig(value: unknown) {
@@ -203,18 +185,6 @@ function readFeatureConfig(value: unknown) {
   return { features, consoles, pcs };
 }
 
-function formatPrice(value: number | null) {
-  return `${new Intl.NumberFormat("fa-IR").format(value ?? 0)} تومان`;
-}
-
-function formatDate(value: Date | null) {
-  if (!value) return "—";
-
-  return new Intl.DateTimeFormat("fa-IR", {
-    dateStyle: "medium",
-  }).format(value);
-}
-
 function fullName(user: {
   firstName: string;
   lastName: string;
@@ -231,15 +201,34 @@ function statusClass(value: string) {
   return styles.statusNeutral;
 }
 
+function statusLabel(value: string, locale: "fa" | "en") {
+  return STATUS_LABELS[value]?.[locale] ?? value;
+}
+
+function formatPrice(value: number | null, locale: "fa" | "en") {
+  return `${formatAdminNumber(value ?? 0, locale)} ${locale === "fa" ? "تومان" : "Toman"}`;
+}
+
+function formatDate(value: Date | null, locale: "fa" | "en") {
+  if (!value) return "—";
+  return formatAdminDate(value, locale);
+}
+
 export default async function AdminPlanDetailsPage({
   params,
 }: PageProps) {
   await requireAdmin("plans.manage");
 
-  const { slug } = await params;
-  const name = PLAN_NAMES[slug];
+  const locale = await getAdminLocale();
+  const t = getAdminMessages(locale);
+  const isFa = locale === "fa";
 
-  if (!name) notFound();
+  const { slug } = await params;
+  const planNames = PLAN_NAMES[slug];
+
+  if (!planNames) notFound();
+
+  const name = planNames[locale];
 
   const plan = await prisma.subscriptionPlan.findUnique({
     where: { slug },
@@ -321,26 +310,118 @@ export default async function AdminPlanDetailsPage({
     0,
   );
 
+  const text = {
+    back: isFa ? "بازگشت به مدیریت پلن‌ها" : "Back to subscription plans",
+    management: isFa ? "مدیریت اشتراک" : "Subscription management",
+    description: isFa
+      ? "تنظیمات، قابلیت‌ها و گیم‌نت‌های استفاده‌کننده از این پلن"
+      : "Settings, features and gaming centers using this plan",
+    planActive: isFa ? "پلن فعال است" : "Plan is active",
+    planInactive: isFa ? "پلن غیرفعال است" : "Plan is inactive",
+    identifier: isFa ? "شناسه" : "ID",
+    currentPrice: isFa ? "قیمت فعلی" : "Current price",
+    nextPrice: isFa ? "قیمت خرید و تمدید بعدی" : "Price for new purchases and renewals",
+    duration: isFa ? "مدت اعتبار" : "Duration",
+    noExpiry: isFa ? "بدون انقضا" : "No expiry",
+    days: isFa ? "روز" : "days",
+    definedDuration: isFa ? "مدت تعریف‌شده برای پلن" : "Configured plan duration",
+    totalSubscriptions: isFa ? "کل اشتراک‌های ثبت‌شده" : "Total subscriptions",
+    previousRecords: isFa ? "شامل سوابق قبلی" : "Including previous records",
+    activeSubscriptions: isFa ? "اشتراک‌های فعال" : "Active subscriptions",
+    currentTime: isFa ? "در زمان مشاهده صفحه" : "At the time of viewing",
+    mainInfo: isFa ? "اطلاعات اصلی پلن" : "Main plan information",
+    mainInfoDescription: isFa ? "نام، قیمت، مدت اعتبار و توضیحات" : "Name, price, duration and description",
+    planName: isFa ? "نام پلن" : "Plan name",
+    fixedName: isFa ? "نام و شناسه پلن ثابت است." : "The plan name and identifier are fixed.",
+    priceToman: isFa ? "قیمت به تومان" : "Price in Toman",
+    durationDays: isFa ? "مدت اعتبار به روز" : "Duration in days",
+    introDuration: isFa
+      ? "برای پلن رایگان معرفی، صفر یعنی بدون انقضا."
+      : "For the free introductory plan, zero means no expiry.",
+    planDescription: isFa ? "توضیحات پلن" : "Plan description",
+    descriptionPlaceholder: isFa
+      ? "توضیح کوتاهی درباره این پلن بنویس..."
+      : "Write a short description of this plan...",
+    deviceLimits: isFa ? "محدودیت دستگاه‌ها" : "Device limits",
+    deviceLimitsDescription: isFa
+      ? "تعداد کنسول و کامپیوتر مجاز برای این پلن"
+      : "Allowed number of consoles and PCs for this plan",
+    zeroUnlimited: isFa
+      ? "عدد صفر به معنی نامحدود است. غیرفعال‌بودن قابلیت افزودن دستگاه، با تنظیم محدودیت به‌تنهایی دسترسی ایجاد نمی‌کند."
+      : "Zero means unlimited. Setting a device limit does not grant access if the device feature is disabled.",
+    maxConsoles: isFa ? "حداکثر کنسول" : "Maximum consoles",
+    maxPcs: isFa ? "حداکثر کامپیوتر" : "Maximum PCs",
+    features: isFa ? "قابلیت‌های پلن" : "Plan features",
+    enabled: isFa ? "قابلیت فعال است." : "features are enabled.",
+    of: isFa ? "از مجموع قابلیت‌های تعریف‌شده فعال است." : "of the defined features are enabled.",
+    save: isFa ? "ذخیره تغییرات پلن" : "Save plan changes",
+    cancel: isFa ? "بازگشت بدون ذخیره" : "Back without saving",
+    centers: isFa ? "گیم‌نت‌های دارای این اشتراک" : "Gaming centers with this subscription",
+    centersDescription: isFa
+      ? "تمام گیم‌نت‌هایی که سابقه دریافت این پلن را دارند، همراه با آخرین اشتراک ثبت‌شده‌شان نمایش داده می‌شوند."
+      : "All gaming centers that have previously received this plan are shown with their latest recorded subscription.",
+    centerCount: isFa ? "تعداد گیم‌نت‌ها" : "Gaming centers",
+    inactiveSubscriptions: isFa ? "اشتراک غیرفعال یا پایان‌یافته" : "Inactive or expired subscriptions",
+    emptyTitle: isFa
+      ? "هنوز گیم‌نتی با این پلن ثبت نشده است"
+      : "No gaming centers have this plan yet",
+    emptyDescription: isFa
+      ? "بعد از ثبت اشتراک برای یک گیم‌نت، اطلاعات آن در این قسمت نمایش داده می‌شود."
+      : "Once a subscription is registered for a gaming center, its information will appear here.",
+    tableNote: isFa
+      ? "اطلاعات این جدول فقط برای مشاهده است. برای تغییر اطلاعات هر گیم‌نت باید از بخش مدیریت گیم‌نت‌ها اقدام کنی."
+      : "This table is read-only. To change a gaming center's information, use the gaming center management section.",
+    salesStatus: isFa ? "وضعیت فروش پلن" : "Plan sales status",
+    salesDescription: isFa
+      ? "فعال یا غیرفعال‌کردن امکان خرید این پلن"
+      : "Enable or disable the ability to purchase this plan",
+    deactivateNotice: isFa
+      ? "غیرفعال‌کردن پلن فقط خریدهای جدید را متوقف می‌کند و اشتراک‌های فعال فعلی را به‌تنهایی لغو نمی‌کند."
+      : "Disabling this plan only stops new purchases. It does not automatically cancel existing active subscriptions.",
+    deactivate: isFa ? "غیرفعال‌کردن پلن" : "Deactivate plan",
+    activate: isFa ? "فعال‌کردن پلن" : "Activate plan",
+    gameCenter: isFa ? "گیم‌نت" : "Gaming center",
+    publicId: isFa ? "شناسه عمومی" : "Public ID",
+    contact: isFa ? "اطلاعات تماس گیم‌نت" : "Gaming center contact",
+    panelOwner: isFa ? "مدیر پنل" : "Panel manager",
+    submitter: isFa ? "ثبت‌کننده درخواست" : "Request submitted by",
+    location: isFa ? "موقعیت و آدرس" : "Location and address",
+    typeDevices: isFa ? "نوع و دستگاه‌ها" : "Type and devices",
+    requestStatus: isFa ? "وضعیت درخواست" : "Request status",
+    ownerApproval: isFa ? "تأیید مالک" : "Owner approval",
+    adminReview: isFa ? "بررسی مدیر" : "Admin review",
+    operationalStatus: isFa ? "وضعیت فعالیت" : "Operational status",
+    subscriptionStatus: isFa ? "وضعیت اشتراک" : "Subscription status",
+    subscriptionStart: isFa ? "شروع اشتراک" : "Subscription start",
+    subscriptionEnd: isFa ? "پایان اشتراک" : "Subscription end",
+    centerCreated: isFa ? "تاریخ ثبت گیم‌نت" : "Gaming center created",
+    notes: isFa ? "توضیحات" : "Description",
+    rejectionReason: isFa ? "دلیل رد درخواست" : "Rejection reason",
+    legalOwner: isFa ? "مالک قانونی" : "Legal owner",
+    manager: isFa ? "مدیر" : "Manager",
+    tenant: isFa ? "مستأجر" : "Tenant",
+    coordinates: isFa ? "مختصات" : "Coordinates",
+    deviceCount: isFa ? "تعداد دستگاه" : "Device count",
+  };
+
   return (
-    <div className={styles.page}>
+    <div className={styles.page} dir={isFa ? "rtl" : "ltr"}>
       <header className={styles.header}>
         <div className={styles.headerMain}>
           <Link href="/admin/plans" className={styles.backLink}>
-            <span>→</span>
-            بازگشت به مدیریت پلن‌ها
+            <span>{isFa ? "→" : "←"}</span>
+            {text.back}
           </Link>
 
           <div className={styles.titleLine}>
             <div className={styles.planIcon}>GC</div>
             <div>
-              <div className={styles.eyebrow}>مدیریت اشتراک</div>
+              <div className={styles.eyebrow}>{text.management}</div>
               <h1 className={styles.title}>{name}</h1>
             </div>
           </div>
 
-          <p className={styles.description}>
-            تنظیمات، قابلیت‌ها و گیم‌نت‌های استفاده‌کننده از این پلن
-          </p>
+          <p className={styles.description}>{text.description}</p>
         </div>
 
         <div className={styles.headerSide}>
@@ -350,47 +431,47 @@ export default async function AdminPlanDetailsPage({
             }
           >
             <span className={styles.statusDot} />
-            {plan.isActive ? "پلن فعال است" : "پلن غیرفعال است"}
+            {plan.isActive ? text.planActive : text.planInactive}
           </span>
-          <span className={styles.slug}>شناسه: {plan.slug}</span>
+          <span className={styles.slug}>
+            {text.identifier}: {plan.slug}
+          </span>
         </div>
       </header>
 
       <section className={styles.summary}>
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>قیمت فعلی</span>
+          <span className={styles.statLabel}>{text.currentPrice}</span>
           <strong className={styles.statValue}>
-            {formatPrice(plan.price)}
+            {formatPrice(plan.price, locale)}
           </strong>
-          <span className={styles.statHint}>قیمت خرید و تمدید بعدی</span>
+          <span className={styles.statHint}>{text.nextPrice}</span>
         </div>
 
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>مدت اعتبار</span>
+          <span className={styles.statLabel}>{text.duration}</span>
           <strong className={styles.statValue}>
             {plan.durationDays === 0
-              ? "بدون انقضا"
-              : `${new Intl.NumberFormat("fa-IR").format(plan.durationDays)} روز`}
+              ? text.noExpiry
+              : `${formatAdminNumber(plan.durationDays, locale)} ${text.days}`}
           </strong>
-          <span className={styles.statHint}>مدت تعریف‌شده برای پلن</span>
+          <span className={styles.statHint}>{text.definedDuration}</span>
         </div>
 
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>کل اشتراک‌های ثبت‌شده</span>
+          <span className={styles.statLabel}>{text.totalSubscriptions}</span>
           <strong className={styles.statValue}>
-            {new Intl.NumberFormat("fa-IR").format(
-              plan._count.subscriptions,
-            )}
+            {formatAdminNumber(plan._count.subscriptions, locale)}
           </strong>
-          <span className={styles.statHint}>شامل سوابق قبلی</span>
+          <span className={styles.statHint}>{text.previousRecords}</span>
         </div>
 
         <div className={styles.statCard}>
-          <span className={styles.statLabel}>اشتراک‌های فعال</span>
+          <span className={styles.statLabel}>{text.activeSubscriptions}</span>
           <strong className={styles.statValue}>
-            {new Intl.NumberFormat("fa-IR").format(activeSubscriptions)}
+            {formatAdminNumber(activeSubscriptions, locale)}
           </strong>
-          <span className={styles.statHint}>در زمان مشاهده صفحه</span>
+          <span className={styles.statHint}>{text.currentTime}</span>
         </div>
       </section>
 
@@ -401,20 +482,20 @@ export default async function AdminPlanDetailsPage({
           <div className={styles.sectionTitle}>
             <div className={styles.sectionIcon}>۱</div>
             <div>
-              <h2>اطلاعات اصلی پلن</h2>
-              <p>نام، قیمت، مدت اعتبار و توضیحات</p>
+              <h2>{text.mainInfo}</h2>
+              <p>{text.mainInfoDescription}</p>
             </div>
           </div>
 
           <div className={styles.fields}>
             <label className={styles.field}>
-              <span>نام پلن</span>
+              <span>{text.planName}</span>
               <input value={name} disabled />
-              <small>نام و شناسه پلن ثابت است.</small>
+              <small>{text.fixedName}</small>
             </label>
 
             <label className={styles.field}>
-              <span>قیمت به تومان</span>
+              <span>{text.priceToman}</span>
               <input
                 type="number"
                 name="price"
@@ -426,7 +507,7 @@ export default async function AdminPlanDetailsPage({
             </label>
 
             <label className={styles.field}>
-              <span>مدت اعتبار به روز</span>
+              <span>{text.durationDays}</span>
               <input
                 type="number"
                 name="durationDays"
@@ -435,17 +516,17 @@ export default async function AdminPlanDetailsPage({
                 defaultValue={plan.durationDays}
                 required
               />
-              <small>برای پلن رایگان معرفی، صفر یعنی بدون انقضا.</small>
+              <small>{text.introDuration}</small>
             </label>
 
             <label className={`${styles.field} ${styles.full}`}>
-              <span>توضیحات پلن</span>
+              <span>{text.planDescription}</span>
               <textarea
                 name="description"
                 rows={4}
                 maxLength={2000}
                 defaultValue={plan.description}
-                placeholder="توضیح کوتاهی درباره این پلن بنویس..."
+                placeholder={text.descriptionPlaceholder}
               />
             </label>
           </div>
@@ -455,19 +536,16 @@ export default async function AdminPlanDetailsPage({
           <div className={styles.sectionTitle}>
             <div className={styles.sectionIcon}>۲</div>
             <div>
-              <h2>محدودیت دستگاه‌ها</h2>
-              <p>تعداد کنسول و کامپیوتر مجاز برای این پلن</p>
+              <h2>{text.deviceLimits}</h2>
+              <p>{text.deviceLimitsDescription}</p>
             </div>
           </div>
 
-          <div className={styles.limitNotice}>
-            عدد صفر به معنی نامحدود است. غیرفعال‌بودن قابلیت افزودن دستگاه،
-            با تنظیم محدودیت به‌تنهایی دسترسی ایجاد نمی‌کند.
-          </div>
+          <div className={styles.limitNotice}>{text.zeroUnlimited}</div>
 
           <div className={styles.fields}>
             <label className={styles.field}>
-              <span>حداکثر کنسول</span>
+              <span>{text.maxConsoles}</span>
               <input
                 type="number"
                 name="maxConsoles"
@@ -479,7 +557,7 @@ export default async function AdminPlanDetailsPage({
             </label>
 
             <label className={styles.field}>
-              <span>حداکثر کامپیوتر</span>
+              <span>{text.maxPcs}</span>
               <input
                 type="number"
                 name="maxPcs"
@@ -496,10 +574,11 @@ export default async function AdminPlanDetailsPage({
           <div className={styles.sectionTitle}>
             <div className={styles.sectionIcon}>۳</div>
             <div>
-              <h2>قابلیت‌های پلن</h2>
+              <h2>{text.features}</h2>
               <p>
-                {new Intl.NumberFormat("fa-IR").format(enabledFeatures)} قابلیت
-                از مجموع قابلیت‌های تعریف‌شده فعال است.
+                {formatAdminNumber(enabledFeatures, locale)} {text.enabled}
+                {" "}
+                {text.of}
               </p>
             </div>
           </div>
@@ -511,20 +590,18 @@ export default async function AdminPlanDetailsPage({
               ).length;
 
               return (
-                <div className={styles.group} key={group.title}>
+                <div className={styles.group} key={group.title.fa}>
                   <div className={styles.groupHeader}>
-                    <h3>{group.title}</h3>
+                    <h3>{group.title[locale]}</h3>
                     <span>
-                      {new Intl.NumberFormat("fa-IR").format(enabledCount)}
-                      {" از "}
-                      {new Intl.NumberFormat("fa-IR").format(
-                        group.items.length,
-                      )}
+                      {formatAdminNumber(enabledCount, locale)}
+                      {isFa ? " از " : " of "}
+                      {formatAdminNumber(group.items.length, locale)}
                     </span>
                   </div>
 
                   <div className={styles.checkGrid}>
-                    {group.items.map(([key, label]) => (
+                    {group.items.map(([key, faLabel, enLabel]) => (
                       <label className={styles.checkItem} key={key}>
                         <input
                           type="checkbox"
@@ -532,7 +609,7 @@ export default async function AdminPlanDetailsPage({
                           value={key}
                           defaultChecked={config.features.includes(key)}
                         />
-                        <span>{label}</span>
+                        <span>{isFa ? faLabel : enLabel}</span>
                       </label>
                     ))}
                   </div>
@@ -544,10 +621,10 @@ export default async function AdminPlanDetailsPage({
 
         <div className={styles.actions}>
           <button type="submit" className={styles.saveButton}>
-            ذخیره تغییرات پلن
+            {text.save}
           </button>
           <Link href="/admin/plans" className={styles.cancelButton}>
-            بازگشت بدون ذخیره
+            {text.cancel}
           </Link>
         </div>
       </form>
@@ -556,32 +633,30 @@ export default async function AdminPlanDetailsPage({
         <div className={styles.sectionTitle}>
           <div className={styles.sectionIcon}>۴</div>
           <div>
-            <h2>گیم‌نت‌های دارای این اشتراک</h2>
-            <p>
-              تمام گیم‌نت‌هایی که سابقه دریافت این پلن را دارند، همراه با
-              آخرین اشتراک ثبت‌شده‌شان نمایش داده می‌شوند.
-            </p>
+            <h2>{text.centers}</h2>
+            <p>{text.centersDescription}</p>
           </div>
         </div>
 
         <div className={styles.gameCenterStats}>
           <div>
-            <span>تعداد گیم‌نت‌ها</span>
+            <span>{text.centerCount}</span>
             <strong>
-              {new Intl.NumberFormat("fa-IR").format(gameCenters.length)}
+              {formatAdminNumber(gameCenters.length, locale)}
             </strong>
           </div>
           <div>
-            <span>اشتراک فعال</span>
+            <span>{text.activeSubscriptions}</span>
             <strong>
-              {new Intl.NumberFormat("fa-IR").format(activeSubscriptions)}
+              {formatAdminNumber(activeSubscriptions, locale)}
             </strong>
           </div>
           <div>
-            <span>اشتراک غیرفعال یا پایان‌یافته</span>
+            <span>{text.inactiveSubscriptions}</span>
             <strong>
-              {new Intl.NumberFormat("fa-IR").format(
+              {formatAdminNumber(
                 gameCenters.length - activeSubscriptions,
+                locale,
               )}
             </strong>
           </div>
@@ -590,34 +665,31 @@ export default async function AdminPlanDetailsPage({
         {gameCenters.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>GC</div>
-            <h3>هنوز گیم‌نتی با این پلن ثبت نشده است</h3>
-            <p>
-              بعد از ثبت اشتراک برای یک گیم‌نت، اطلاعات آن در این قسمت
-              نمایش داده می‌شود.
-            </p>
+            <h3>{text.emptyTitle}</h3>
+            <p>{text.emptyDescription}</p>
           </div>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>گیم‌نت</th>
-                  <th>شناسه عمومی</th>
-                  <th>اطلاعات تماس گیم‌نت</th>
-                  <th>مدیر پنل</th>
-                  <th>ثبت‌کننده درخواست</th>
-                  <th>موقعیت و آدرس</th>
-                  <th>نوع و دستگاه‌ها</th>
-                  <th>وضعیت درخواست</th>
-                  <th>تأیید مالک</th>
-                  <th>بررسی مدیر</th>
-                  <th>وضعیت فعالیت</th>
-                  <th>وضعیت اشتراک</th>
-                  <th>شروع اشتراک</th>
-                  <th>پایان اشتراک</th>
-                  <th>تاریخ ثبت گیم‌نت</th>
-                  <th>توضیحات</th>
-                  <th>دلیل رد درخواست</th>
+                  <th>{text.gameCenter}</th>
+                  <th>{text.publicId}</th>
+                  <th>{text.contact}</th>
+                  <th>{text.panelOwner}</th>
+                  <th>{text.submitter}</th>
+                  <th>{text.location}</th>
+                  <th>{text.typeDevices}</th>
+                  <th>{text.requestStatus}</th>
+                  <th>{text.ownerApproval}</th>
+                  <th>{text.adminReview}</th>
+                  <th>{text.operationalStatus}</th>
+                  <th>{text.subscriptionStatus}</th>
+                  <th>{text.subscriptionStart}</th>
+                  <th>{text.subscriptionEnd}</th>
+                  <th>{text.centerCreated}</th>
+                  <th>{text.notes}</th>
+                  <th>{text.rejectionReason}</th>
                 </tr>
               </thead>
 
@@ -662,10 +734,10 @@ export default async function AdminPlanDetailsPage({
                         </div>
                         <span className={styles.subtleText}>
                           {center.submitterRole === "LEGAL_OWNER"
-                            ? "مالک قانونی"
+                            ? text.legalOwner
                             : center.submitterRole === "MANAGER"
-                              ? "مدیر"
-                              : "مستأجر"}
+                              ? text.manager
+                              : text.tenant}
                         </span>
                       </td>
 
@@ -678,7 +750,7 @@ export default async function AdminPlanDetailsPage({
                           {center.latitude !== null &&
                             center.longitude !== null && (
                               <span>
-                                مختصات: {center.latitude}، {center.longitude}
+                                {text.coordinates}: {center.latitude}، {center.longitude}
                               </span>
                             )}
                         </div>
@@ -688,60 +760,54 @@ export default async function AdminPlanDetailsPage({
                         <div className={styles.cellStack}>
                           <strong>{center.type}</strong>
                           <span>
-                            تعداد دستگاه:{" "}
-                            {new Intl.NumberFormat("fa-IR").format(
-                              center.deviceCount,
-                            )}
+                            {text.deviceCount}:{" "}
+                            {formatAdminNumber(center.deviceCount, locale)}
                           </span>
                         </div>
                       </td>
 
                       <td>
                         <span className={`${styles.status} ${statusClass(center.status)}`}>
-                          {GAME_CENTER_STATUS[center.status] ?? center.status}
+                          {statusLabel(center.status, locale)}
                         </span>
                       </td>
 
                       <td>
                         <span className={`${styles.status} ${statusClass(center.ownerApprovalStatus)}`}>
-                          {OWNER_STATUS[center.ownerApprovalStatus] ??
-                            center.ownerApprovalStatus}
+                          {statusLabel(center.ownerApprovalStatus, locale)}
                         </span>
                       </td>
 
                       <td>
                         <span className={`${styles.status} ${statusClass(center.adminReviewStatus)}`}>
-                          {REVIEW_STATUS[center.adminReviewStatus] ??
-                            center.adminReviewStatus}
+                          {statusLabel(center.adminReviewStatus, locale)}
                         </span>
                         {center.adminReviewedAt && (
                           <div className={styles.subtleText}>
-                            {formatDate(center.adminReviewedAt)}
+                            {formatDate(center.adminReviewedAt, locale)}
                           </div>
                         )}
                       </td>
 
                       <td>
                         <span className={`${styles.status} ${statusClass(center.operationalStatus)}`}>
-                          {OPERATIONAL_STATUS[center.operationalStatus] ??
-                            center.operationalStatus}
+                          {statusLabel(center.operationalStatus, locale)}
                         </span>
                       </td>
 
                       <td>
                         {subscription ? (
                           <span className={`${styles.status} ${statusClass(subscription.status)}`}>
-                            {SUBSCRIPTION_STATUS[subscription.status] ??
-                              subscription.status}
+                            {statusLabel(subscription.status, locale)}
                           </span>
                         ) : (
                           "—"
                         )}
                       </td>
 
-                      <td>{formatDate(subscription?.startsAt ?? null)}</td>
-                      <td>{formatDate(subscription?.endsAt ?? null)}</td>
-                      <td>{formatDate(center.createdAt)}</td>
+                      <td>{formatDate(subscription?.startsAt ?? null, locale)}</td>
+                      <td>{formatDate(subscription?.endsAt ?? null, locale)}</td>
+                      <td>{formatDate(center.createdAt, locale)}</td>
 
                       <td>
                         <span className={styles.longText}>
@@ -764,25 +830,19 @@ export default async function AdminPlanDetailsPage({
           </div>
         )}
 
-        <p className={styles.tableNote}>
-          اطلاعات این جدول فقط برای مشاهده است. برای تغییر اطلاعات هر گیم‌نت
-          باید از بخش مدیریت گیم‌نت‌ها اقدام کنی.
-        </p>
+        <p className={styles.tableNote}>{text.tableNote}</p>
       </section>
 
       <section className={styles.section}>
         <div className={styles.sectionTitle}>
           <div className={styles.sectionIcon}>۵</div>
           <div>
-            <h2>وضعیت فروش پلن</h2>
-            <p>فعال یا غیرفعال‌کردن امکان خرید این پلن</p>
+            <h2>{text.salesStatus}</h2>
+            <p>{text.salesDescription}</p>
           </div>
         </div>
 
-        <div className={styles.limitNotice}>
-          غیرفعال‌کردن پلن فقط خریدهای جدید را متوقف می‌کند و اشتراک‌های
-          فعال فعلی را به‌تنهایی لغو نمی‌کند.
-        </div>
+        <div className={styles.limitNotice}>{text.deactivateNotice}</div>
 
         <form action={togglePlanStatusAction}>
           <input type="hidden" name="slug" value={slug} />
@@ -794,10 +854,11 @@ export default async function AdminPlanDetailsPage({
                 : styles.activateButton
             }
           >
-            {plan.isActive ? "غیرفعال‌کردن پلن" : "فعال‌کردن پلن"}
+            {plan.isActive ? text.deactivate : text.activate}
           </button>
         </form>
       </section>
     </div>
   );
 }
+```
