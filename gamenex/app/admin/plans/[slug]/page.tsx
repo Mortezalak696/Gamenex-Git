@@ -1,4 +1,4 @@
-```tsx
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -861,4 +861,3 @@ export default async function AdminPlanDetailsPage({
     </div>
   );
 }
-```
