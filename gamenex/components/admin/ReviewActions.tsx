@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   approveGameCenterAction,
   rejectGameCenterAction,
@@ -32,6 +32,15 @@ export default function ReviewActions({
     initialAdminState
   );
 
+  const [locale, setLocale] = useState<"fa" | "en">("fa");
+
+  useEffect(() => {
+    const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(fa|en)/);
+    setLocale(match?.[1] === "en" ? "en" : "fa");
+  }, []);
+
+  const isEn = locale === "en";
+
   const ownerApproved =
     ownerApprovalStatus === "NOT_REQUIRED" ||
     ownerApprovalStatus === "APPROVED";
@@ -53,12 +62,13 @@ export default function ReviewActions({
 
   return (
     <section className="panel">
-      <h2>اقدامات مدیریتی</h2>
+      <h2>{isEn ? "Administrative Actions" : "اقدامات مدیریتی"}</h2>
 
       {adminReviewStatus === "PENDING" && !ownerApproved && (
         <p className="alert">
-          درخواست در انتظار تأیید مالک قانونی است. پس از تأیید مالک، امکان بررسی
-          توسط مدیر فراهم می‌شود.
+          {isEn
+            ? "This request is waiting for legal owner approval. Admin review will be available after the owner's approval."
+            : "درخواست در انتظار تأیید مالک قانونی است. پس از تأیید مالک، امکان بررسی توسط مدیر فراهم می‌شود."}
         </p>
       )}
 
@@ -66,7 +76,9 @@ export default function ReviewActions({
         <div className="actions">
           <form action={approveGameCenterAction}>
             <input type="hidden" name="id" value={id} />
-            <SubmitButton>تأیید درخواست</SubmitButton>
+            <SubmitButton>
+              {isEn ? "Approve Request" : "تأیید درخواست"}
+            </SubmitButton>
           </form>
         </div>
       )}
@@ -77,8 +89,9 @@ export default function ReviewActions({
 
           <div className="field">
             <label className="label" htmlFor="rejectionReason">
-              دلیل رد درخواست
+              {isEn ? "Rejection Reason" : "دلیل رد درخواست"}
             </label>
+
             <textarea
               className="textarea"
               id="rejectionReason"
@@ -86,7 +99,11 @@ export default function ReviewActions({
               minLength={5}
               maxLength={500}
               required
-              placeholder="دلیل رد درخواست را بنویسید"
+              placeholder={
+                isEn
+                  ? "Enter the reason for rejecting this request"
+                  : "دلیل رد درخواست را بنویسید"
+              }
             />
           </div>
 
@@ -99,14 +116,18 @@ export default function ReviewActions({
           )}
 
           <div className="actions">
-            <SubmitButton className="btnDanger">رد درخواست</SubmitButton>
+            <SubmitButton className="btnDanger">
+              {isEn ? "Reject Request" : "رد درخواست"}
+            </SubmitButton>
           </div>
         </form>
       )}
 
       {adminReviewStatus === "REJECTED" && (
         <p className="empty">
-          این درخواست رد شده است. متقاضی باید نسخه اصلاح‌شده را دوباره ارسال کند.
+          {isEn
+            ? "This request has been rejected. The applicant must submit a revised version."
+            : "این درخواست رد شده است. متقاضی باید نسخه اصلاح‌شده را دوباره ارسال کند."}
         </p>
       )}
 
@@ -116,7 +137,9 @@ export default function ReviewActions({
             <form action={setGameCenterStatusAction}>
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="status" value="SUSPENDED" />
-              <SubmitButton className="btnDanger">تعلیق مجموعه</SubmitButton>
+              <SubmitButton className="btnDanger">
+                {isEn ? "Suspend Center" : "تعلیق مجموعه"}
+              </SubmitButton>
             </form>
           )}
 
@@ -124,7 +147,9 @@ export default function ReviewActions({
             <form action={setGameCenterStatusAction}>
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="status" value="ACTIVE" />
-              <SubmitButton>رفع تعلیق</SubmitButton>
+              <SubmitButton>
+                {isEn ? "Unsuspend Center" : "رفع تعلیق"}
+              </SubmitButton>
             </form>
           )}
         </div>

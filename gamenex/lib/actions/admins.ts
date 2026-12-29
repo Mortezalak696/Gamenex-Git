@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { hashPassword } from "@/lib/password";
 import { writeAudit } from "@/lib/audit";
+import { getAdminLocale } from "@/lib/admin-i18n";
 import {
   cleanName,
   isStrongPassword,
@@ -38,6 +39,8 @@ export async function createAdminAccountAction(
   formData: FormData
 ): Promise<AdminFormState> {
   const viewer = await requireAdmin("admins.manage");
+  const locale = await getAdminLocale();
+  const isEn = locale === "en";
 
   const firstName = cleanName(getText(formData, "firstName"));
   const lastName = cleanName(getText(formData, "lastName"));
@@ -58,31 +61,45 @@ export async function createAdminAccountAction(
   const fieldErrors: Record<string, string> = {};
 
   if (!isValidName(firstName)) {
-    fieldErrors.firstName = "نام باید بین ۲ تا ۵۰ حرف باشد.";
+    fieldErrors.firstName = isEn
+      ? "First name must be between 2 and 50 characters."
+      : "نام باید بین ۲ تا ۵۰ حرف باشد.";
   }
 
   if (!isValidName(lastName)) {
-    fieldErrors.lastName = "نام خانوادگی باید بین ۲ تا ۵۰ حرف باشد.";
+    fieldErrors.lastName = isEn
+      ? "Last name must be between 2 and 50 characters."
+      : "نام خانوادگی باید بین ۲ تا ۵۰ حرف باشد.";
   }
 
   const phone = normalizePhone(phoneRaw);
   if (!phone) {
-    fieldErrors.phone = "شماره موبایل معتبر نیست.";
+    fieldErrors.phone = isEn
+      ? "Enter a valid mobile number."
+      : "شماره موبایل معتبر نیست.";
   }
 
   const email = normalizeEmail(emailRaw);
   if (!email) {
-    fieldErrors.email = "ایمیل معتبر نیست.";
+    fieldErrors.email = isEn
+      ? "Enter a valid email address."
+      : "ایمیل معتبر نیست.";
   }
 
   if (!isStrongPassword(password)) {
-    fieldErrors.password = "رمز عبور باید حداقل ۸ کاراکتر و شامل حروف و عدد باشد.";
+    fieldErrors.password = isEn
+      ? "Password must contain at least 8 characters, including letters and numbers."
+      : "رمز عبور باید حداقل ۸ کاراکتر و شامل حروف و عدد باشد.";
   } else if (password !== confirm) {
-    fieldErrors.confirm = "تکرار رمز عبور مطابقت ندارد.";
+    fieldErrors.confirm = isEn
+      ? "Password confirmation does not match."
+      : "تکرار رمز عبور مطابقت ندارد.";
   }
 
   if (!roleId) {
-    fieldErrors.roleId = "یک نقش انتخاب کنید.";
+    fieldErrors.roleId = isEn
+      ? "Please select a role."
+      : "یک نقش انتخاب کنید.";
   }
 
   if (Object.keys(fieldErrors).length > 0 || !phone || !email) {
@@ -96,7 +113,9 @@ export async function createAdminAccountAction(
 
   if (!role) {
     return {
-      error: "نقش انتخاب‌شده معتبر نیست.",
+      error: isEn
+        ? "The selected role is invalid."
+        : "نقش انتخاب‌شده معتبر نیست.",
       values,
     };
   }
@@ -113,11 +132,15 @@ export async function createAdminAccountAction(
 
   if (existing) {
     if (existing.phone === phone) {
-      fieldErrors.phone = "این شماره موبایل قبلاً ثبت شده است.";
+      fieldErrors.phone = isEn
+        ? "This mobile number is already registered."
+        : "این شماره موبایل قبلاً ثبت شده است.";
     }
 
     if (existing.email === email) {
-      fieldErrors.email = "این ایمیل قبلاً ثبت شده است.";
+      fieldErrors.email = isEn
+        ? "This email address is already registered."
+        : "این ایمیل قبلاً ثبت شده است.";
     }
 
     return { fieldErrors, values };
@@ -164,12 +187,16 @@ export async function createAdminAccountAction(
     refresh();
 
     return {
-      ok: "حساب ادمین با موفقیت ساخته شد.",
+      ok: isEn
+        ? "Administrator account created successfully."
+        : "حساب ادمین با موفقیت ساخته شد.",
     };
   } catch (error) {
     if (isUniqueViolation(error)) {
       return {
-        error: "شماره موبایل یا ایمیل قبلاً ثبت شده است.",
+        error: isEn
+          ? "This mobile number or email address is already registered."
+          : "شماره موبایل یا ایمیل قبلاً ثبت شده است.",
         values,
       };
     }
@@ -177,7 +204,9 @@ export async function createAdminAccountAction(
     console.error("admin account creation failed", error);
 
     return {
-      error: "ساخت حساب ادمین انجام نشد. دوباره تلاش کنید.",
+      error: isEn
+        ? "Administrator account creation failed. Please try again."
+        : "ساخت حساب ادمین انجام نشد. دوباره تلاش کنید.",
       values,
     };
   }
