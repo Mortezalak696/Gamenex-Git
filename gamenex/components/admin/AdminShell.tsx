@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   CreditCard,
@@ -150,6 +150,7 @@ export default function AdminShell({
   children,
 }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<PanelMode>(initialMode);
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -183,8 +184,10 @@ export default function AdminShell({
 
   function toggleLocale() {
     const next: Locale = locale === "fa" ? "en" : "fa";
-    setLocale(next);
+
     setPref(LOCALE_COOKIE, next);
+    setLocale(next);
+    router.refresh();
   }
 
   function isActive(href: string) {

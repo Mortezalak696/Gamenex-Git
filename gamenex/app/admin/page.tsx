@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   BadgeCheck,
   Clock,
   Gamepad2,
@@ -12,14 +13,14 @@ import {
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import StatusBadge from "@/components/admin/StatusBadge";
+import { auditLabel, dayKey } from "@/lib/format";
 import {
-  ACCOUNT_TYPE_LABEL,
-  auditLabel,
-  dayKey,
-  formatDateTime,
-  formatNumber,
-  weekdayLabel,
-} from "@/lib/format";
+  formatAdminDate,
+  formatAdminDateTime,
+  formatAdminNumber,
+  getAdminLocale,
+  getAdminMessages,
+} from "@/lib/admin-i18n";
 import styles from "@/components/admin/admin.module.css";
 
 function Stat({
@@ -47,8 +48,37 @@ function Stat({
   );
 }
 
+function accountTypeLabel(type: string, locale: "fa" | "en") {
+  const labels = {
+    fa: {
+      PLAYER: "بازیکن",
+      GAMENET_OWNER: "صاحب گیم‌نت",
+      ADMIN: "مدیر",
+    },
+    en: {
+      PLAYER: "Player",
+      GAMENET_OWNER: "Gaming center owner",
+      ADMIN: "Administrator",
+    },
+  };
+
+  return labels[locale][type as keyof typeof labels.fa] ?? type;
+}
+
+function activityLabel(action: string, locale: "fa" | "en") {
+  if (locale === "fa") return auditLabel(action);
+
+  return action
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 export default async function AdminDashboardPage() {
   const viewer = await requireAdmin("dashboard.view");
+  const locale = await getAdminLocale();
+  const t = getAdminMessages(locale);
+  const isFa = locale === "fa";
 
   const canViewUsers = viewer.permissions.includes("users.view");
   const canViewCenters = viewer.permissions.includes("gamecenters.view");
@@ -145,39 +175,47 @@ export default async function AdminDashboardPage() {
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(now.getTime() - (6 - i) * 24 * 60 * 60 * 1000);
+
     return {
       key: dayKey(date),
-      label: weekdayLabel(date),
+      label: new Intl.DateTimeFormat(
+        isFa ? "fa-IR" : "en-US",
+        {
+          weekday: "short",
+          timeZone: "Asia/Tehran",
+        },
+      ).format(date),
       count: 0,
     };
   });
 
-  for (const u of recent) {
-    const slot = days.find((d) => d.key === dayKey(u.createdAt));
+  for (const user of recent) {
+    const slot = days.find((day) => day.key === dayKey(user.createdAt));
     if (slot) slot.count += 1;
   }
 
-  const max = Math.max(1, ...days.map((d) => d.count));
+  const max = Math.max(1, ...days.map((day) => day.count));
+  const todayLabel = formatAdminDate(now, locale);
 
-  const todayLabel = new Intl.DateTimeFormat("fa-IR", {
-    dateStyle: "full",
-    timeZone: "Asia/Tehran",
-  }).format(now);
+  const pendingMessage =
+    pendingCount > 0
+      ? isFa
+        ? `${formatAdminNumber(pendingCount, locale)} درخواست گیم‌نت منتظر بررسی است.`
+        : `${formatAdminNumber(pendingCount, locale)} gaming center ${pendingCount === 1 ? "request is" : "requests are"} awaiting review.`
+      : t.dashboard.noPendingRequests;
 
   return (
     <div className={styles.page}>
       <section className={styles.hero}>
         <div>
           <h1 className={styles.heroTitle}>
-            سلام {viewer.firstName}
+            {t.dashboard.greeting} {viewer.firstName}
           </h1>
+
           <p className={styles.heroText}>
-            {canViewCenters
-              ? pendingCount > 0
-                ? `${formatNumber(pendingCount)} درخواست گیم‌نت منتظر بررسی است.`
-                : "درخواستی در صف بررسی نیست."
-              :  "به پنل مدیریت گیمر کلاب خوش آمدید."}
+            {canViewCenters ? pendingMessage : t.dashboard.welcome}
           </p>
+
           <div className={styles.heroDate}>{todayLabel}</div>
         </div>
 
@@ -191,9 +229,9 @@ export default async function AdminDashboardPage() {
             className={styles.heroBtn}
           >
             {pendingCount > 0
-              ? "بررسی درخواست‌ها"
-              : "مشاهده گیم‌نت‌ها"}
-            <ArrowLeft size={18} />
+              ? t.dashboard.reviewRequests
+              : t.dashboard.viewGameCenters}
+            {isFa ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
           </Link>
         )}
       </section>
@@ -203,13 +241,13 @@ export default async function AdminDashboardPage() {
           <>
             <Stat
               icon={Users}
-              label="صاحبان گیم‌نت"
-              value={formatNumber(owners)}
+              label={t.dashboard.owners}
+              value={formatAdminNumber(owners, locale)}
             />
             <Stat
               icon={Gamepad2}
-              label="بازیکنان"
-              value={formatNumber(players)}
+              label={t.dashboard.players}
+              value={formatAdminNumber(players, locale)}
             />
           </>
         )}
@@ -218,14 +256,18 @@ export default async function AdminDashboardPage() {
           <>
             <Stat
               icon={Store}
-              label="گیم‌نت‌های ثبت‌شده"
-              value={formatNumber(centersTotal)}
+              label={t.dashboard.registeredCenters}
+              value={formatAdminNumber(centersTotal, locale)}
             />
             <Stat
               icon={Clock}
-              label="در انتظار بررسی"
-              value={formatNumber(pendingCount)}
-              hint={pendingCount > 0 ? "نیاز به بررسی" : "صف خالی است"}
+              label={t.dashboard.waitingReview}
+              value={formatAdminNumber(pendingCount, locale)}
+              hint={
+                pendingCount > 0
+                  ? t.dashboard.needsReview
+                  : t.dashboard.emptyQueue
+              }
             />
           </>
         )}
@@ -233,8 +275,8 @@ export default async function AdminDashboardPage() {
         {canViewSubscriptions && (
           <Stat
             icon={BadgeCheck}
-            label="اشتراک فعال"
-            value={formatNumber(activeSubs)}
+            label={t.dashboard.activeSubscriptions}
+            value={formatAdminNumber(activeSubs, locale)}
           />
         )}
       </div>
@@ -245,25 +287,27 @@ export default async function AdminDashboardPage() {
             <section className={styles.panel}>
               <div className={styles.panelHead}>
                 <h2 className={styles.panelTitle}>
-                  ثبت‌نام‌های ۷ روز اخیر
+                  {t.dashboard.registrationsLast7Days}
                 </h2>
               </div>
 
               <div className={styles.chart}>
-                {days.map((d) => (
-                  <div key={d.key} className={styles.barCol}>
+                {days.map((day) => (
+                  <div key={day.key} className={styles.barCol}>
                     <span className={styles.barValue}>
-                      {formatNumber(d.count)}
+                      {formatAdminNumber(day.count, locale)}
                     </span>
+
                     <div className={styles.barTrack}>
                       <div
                         className={styles.barFill}
                         style={{
-                          height: `${(d.count / max) * 100}%`,
+                          height: `${(day.count / max) * 100}%`,
                         }}
                       />
                     </div>
-                    <span className={styles.barLabel}>{d.label}</span>
+
+                    <span className={styles.barLabel}>{day.label}</span>
                   </div>
                 ))}
               </div>
@@ -271,30 +315,35 @@ export default async function AdminDashboardPage() {
 
             <section className={styles.panel}>
               <div className={styles.panelHead}>
-                <h2 className={styles.panelTitle}>آخرین کاربران</h2>
+                <h2 className={styles.panelTitle}>
+                  {t.dashboard.latestUsers}
+                </h2>
+
                 <Link href="/admin/users" className={styles.panelLink}>
-                  همه
+                  {t.common.all}
                 </Link>
               </div>
 
               {recentUsers.length === 0 ? (
                 <div className={styles.empty}>
-                  هنوز کاربری ثبت‌نام نکرده است.
+                  {t.dashboard.noUsers}
                 </div>
               ) : (
                 <ul className={styles.list}>
-                  {recentUsers.map((u) => (
-                    <li key={u.id} className={styles.listItem}>
+                  {recentUsers.map((user) => (
+                    <li key={user.id} className={styles.listItem}>
                       <div>
                         <div className={styles.listMain}>
-                          {u.firstName} {u.lastName}
+                          {user.firstName} {user.lastName}
                         </div>
+
                         <div className={styles.listSub}>
-                          {formatDateTime(u.createdAt)}
+                          {formatAdminDateTime(user.createdAt, locale)}
                         </div>
                       </div>
+
                       <StatusBadge
-                        label={ACCOUNT_TYPE_LABEL[u.accountType]}
+                        label={accountTypeLabel(user.accountType, locale)}
                         tone="muted"
                       />
                     </li>
@@ -309,35 +358,39 @@ export default async function AdminDashboardPage() {
           <section className={styles.panel}>
             <div className={styles.panelHead}>
               <h2 className={styles.panelTitle}>
-                صف بررسی گیم‌نت‌ها
+                {t.dashboard.gameCenterQueue}
               </h2>
+
               <Link
                 href="/admin/gamecenters?status=PENDING"
                 className={styles.panelLink}
               >
-                همه
+                {t.common.all}
               </Link>
             </div>
 
             {pendingList.length === 0 ? (
               <div className={styles.empty}>
-                درخواستی در انتظار بررسی نیست.
+                {t.dashboard.noPendingCenters}
               </div>
             ) : (
               <ul className={styles.list}>
-                {pendingList.map((c) => (
-                  <li key={c.id} className={styles.listItem}>
+                {pendingList.map((center) => (
+                  <li key={center.id} className={styles.listItem}>
                     <div>
-                      <div className={styles.listMain}>{c.name}</div>
+                      <div className={styles.listMain}>{center.name}</div>
+
                       <div className={styles.listSub}>
-                        {c.city} · {formatDateTime(c.createdAt)}
+                        {center.city} ·{" "}
+                        {formatAdminDateTime(center.createdAt, locale)}
                       </div>
                     </div>
+
                     <Link
-                      href={`/admin/gamecenters/${c.id}`}
+                      href={`/admin/gamecenters/${center.id}`}
                       className={`btn btn-ghost ${styles.btnSm}`}
                     >
-                      بررسی
+                      {t.common.review}
                     </Link>
                   </li>
                 ))}
@@ -349,32 +402,37 @@ export default async function AdminDashboardPage() {
         {canViewAudit && (
           <section className={styles.panel}>
             <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>آخرین فعالیت‌ها</h2>
+              <h2 className={styles.panelTitle}>
+                {t.dashboard.latestActivities}
+              </h2>
+
               <Link href="/admin/audit" className={styles.panelLink}>
-                همه
+                {t.common.all}
               </Link>
             </div>
 
             {logs.length === 0 ? (
               <div className={styles.empty}>
-                فعالیتی ثبت نشده است.
+                {t.dashboard.noActivities}
               </div>
             ) : (
               <ul className={styles.list}>
-                {logs.map((l) => (
-                  <li key={l.id} className={styles.listItem}>
+                {logs.map((log) => (
+                  <li key={log.id} className={styles.listItem}>
                     <div>
                       <div className={styles.listMain}>
-                        {auditLabel(l.action)}
+                        {activityLabel(log.action, locale)}
                       </div>
+
                       <div className={styles.listSub}>
-                        {l.actor
-                          ? `${l.actor.firstName} ${l.actor.lastName}`
-                          : "سیستم"}
+                        {log.actor
+                          ? `${log.actor.firstName} ${log.actor.lastName}`
+                          : t.common.system}
                       </div>
                     </div>
+
                     <span className={styles.listSub}>
-                      {formatDateTime(l.createdAt)}
+                      {formatAdminDateTime(log.createdAt, locale)}
                     </span>
                   </li>
                 ))}
