@@ -3,7 +3,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import {
   CreditCard,
   ExternalLink,
@@ -87,7 +94,8 @@ const TEXT = {
     plans: "پلن‌ها و اشتراک‌ها",
     support: "پشتیبانی و چت‌بات",
     content: "محتوا و آموزش‌ها",
-    admins: "پنل ادمین‌ها",
+    admins: "مدیریت ادمین‌ها",
+    roles: "مدیریت نقش‌ها",
     settings: "تنظیمات سامانه",
     soon: "به‌زودی",
     close: "بستن منو",
@@ -97,7 +105,6 @@ const TEXT = {
     logout: "خروج از حساب",
     light: "حالت روشن",
     dark: "حالت تیره",
-    owner: "مالک سامانه",
     resize: "تغییر اندازه منو",
     language: "English",
   },
@@ -109,7 +116,8 @@ const TEXT = {
     plans: "Plans & subscriptions",
     support: "Support & chatbot",
     content: "Content & tutorials",
-    admins: "Admin accounts",
+    admins: "Admin management",
+    roles: "Role management",
     settings: "System settings",
     soon: "Coming soon",
     close: "Close menu",
@@ -119,7 +127,6 @@ const TEXT = {
     logout: "Sign out",
     light: "Light mode",
     dark: "Dark mode",
-    owner: "System owner",
     resize: "Resize sidebar",
     language: "فارسی",
   },
@@ -133,9 +140,10 @@ function getNavLabel(href: string, fallback: string, locale: Locale) {
   if (href.startsWith("/admin/users")) return labels.users;
   if (href.startsWith("/admin/audit")) return labels.audit;
   if (href === "/admin/plans" || href === "#plans") return labels.plans;
+  if (href.startsWith("/admin/admins")) return labels.admins;
+  if (href.startsWith("/admin/roles")) return labels.roles;
   if (href === "#support") return labels.support;
   if (href === "#content") return labels.content;
-  if (href === "#admins") return labels.admins;
   if (href === "#settings") return labels.settings;
 
   return fallback;
@@ -151,33 +159,44 @@ export default function AdminShell({
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
+
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<PanelMode>(initialMode);
   const [locale, setLocale] = useState<Locale>(initialLocale);
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
+
   const dragStart = useRef<{ x: number; width: number } | null>(null);
 
   const isRtl = locale === "fa";
   const labels = TEXT[locale];
 
   useEffect(() => {
-    const savedWidth = Number(window.localStorage.getItem(SIDEBAR_STORAGE_KEY));
+    const savedWidth = Number(
+      window.localStorage.getItem(SIDEBAR_STORAGE_KEY)
+    );
 
     if (Number.isFinite(savedWidth) && savedWidth > 0) {
       setSidebarWidth(
-        Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, savedWidth)),
+        Math.min(
+          MAX_SIDEBAR_WIDTH,
+          Math.max(MIN_SIDEBAR_WIDTH, savedWidth)
+        )
       );
     }
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarWidth));
+    window.localStorage.setItem(
+      SIDEBAR_STORAGE_KEY,
+      String(sidebarWidth)
+    );
   }, [sidebarWidth]);
 
   const close = () => setOpen(false);
 
   function toggleMode() {
     const next: PanelMode = mode === "dark" ? "light" : "dark";
+
     setMode(next);
     setPref(PANEL_MODE_COOKIE, next);
   }
@@ -201,17 +220,25 @@ export default function AdminShell({
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragStart.current = { x: event.clientX, width: sidebarWidth };
+
+    dragStart.current = {
+      x: event.clientX,
+      width: sidebarWidth,
+    };
   }
 
   function resizeSidebar(event: PointerEvent<HTMLDivElement>) {
     if (!dragStart.current) return;
 
     const delta = event.clientX - dragStart.current.x;
-    const nextWidth = dragStart.current.width + (isRtl ? -delta : delta);
+    const nextWidth =
+      dragStart.current.width + (isRtl ? -delta : delta);
 
     setSidebarWidth(
-      Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, nextWidth)),
+      Math.min(
+        MAX_SIDEBAR_WIDTH,
+        Math.max(MIN_SIDEBAR_WIDTH, nextWidth)
+      )
     );
   }
 
@@ -223,14 +250,18 @@ export default function AdminShell({
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
     event.preventDefault();
+
     const direction = event.key === "ArrowRight" ? 1 : -1;
     const logicalDirection = isRtl ? -direction : direction;
 
     setSidebarWidth((current) =>
       Math.min(
         MAX_SIDEBAR_WIDTH,
-        Math.max(MIN_SIDEBAR_WIDTH, current + logicalDirection * 12),
-      ),
+        Math.max(
+          MIN_SIDEBAR_WIDTH,
+          current + logicalDirection * 12
+        )
+      )
     );
   }
 
@@ -279,7 +310,9 @@ export default function AdminShell({
                   className={`${styles.navLink} ${styles.navDisabled}`}
                 >
                   <Icon size={18} />
-                  <span>{getNavLabel(item.href, item.label, locale)}</span>
+                  <span>
+                    {getNavLabel(item.href, item.label, locale)}
+                  </span>
                   <em className={styles.soon}>{labels.soon}</em>
                 </span>
               );
@@ -295,7 +328,9 @@ export default function AdminShell({
                 }`}
               >
                 <Icon size={18} />
-                <span>{getNavLabel(item.href, item.label, locale)}</span>
+                <span>
+                  {getNavLabel(item.href, item.label, locale)}
+                </span>
               </Link>
             );
           })}
@@ -306,11 +341,10 @@ export default function AdminShell({
             <span className={styles.avatar}>
               {userName.trim().charAt(0)}
             </span>
+
             <div>
               <div className={styles.userName}>{userName}</div>
-              <div className={styles.userRole}>
-                {locale === "fa" ? roleLabel : labels.owner}
-              </div>
+              <div className={styles.userRole}>{roleLabel}</div>
             </div>
           </div>
 
@@ -376,8 +410,15 @@ export default function AdminShell({
               aria-label={mode === "dark" ? labels.light : labels.dark}
               title={mode === "dark" ? labels.light : labels.dark}
             >
-              {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-              <span>{mode === "dark" ? labels.light : labels.dark}</span>
+              {mode === "dark" ? (
+                <Sun size={18} />
+              ) : (
+                <Moon size={18} />
+              )}
+
+              <span>
+                {mode === "dark" ? labels.light : labels.dark}
+              </span>
             </button>
           </div>
         </header>
