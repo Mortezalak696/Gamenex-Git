@@ -8,12 +8,11 @@ import SubmitButton from "@/components/admin/SubmitButton";
 import { setUserStatusAction } from "@/lib/actions/admin";
 import { toEnglishDigits } from "@/lib/validation";
 import {
-  ACCOUNT_TYPE_LABEL,
-  formatDate,
-  formatDateTime,
-  formatNumber,
-  userStatus,
-} from "@/lib/format";
+  formatAdminDate,
+  formatAdminDateTime,
+  formatAdminNumber,
+  getAdminLocale,
+} from "@/lib/admin-i18n";
 import styles from "@/components/admin/admin.module.css";
 
 const TYPES = ["GAMENET_OWNER", "PLAYER", "ADMIN"] as const;
@@ -27,6 +26,36 @@ export default async function UsersPage({ searchParams }: Props) {
   const viewer = await requireAdmin("users.view");
   const canManageUsers = viewer.permissions.includes("users.block");
   const sp = await searchParams;
+  const locale = await getAdminLocale();
+  const isFa = locale === "fa";
+
+  const labels = {
+    title: isFa ? "کاربران" : "Users",
+    description: isFa
+      ? "مشاهده، جستجو و مدیریت وضعیت حساب‌ها"
+      : "View, search and manage account statuses",
+    all: isFa ? "همه" : "All",
+    searchPlaceholder: isFa
+      ? "جستجوی نام، موبایل یا ایمیل"
+      : "Search name, phone or email",
+    search: isFa ? "جستجو" : "Search",
+    noUsers: isFa ? "کاربری پیدا نشد." : "No users found.",
+    user: isFa ? "کاربر" : "User",
+    accountType: isFa ? "نوع حساب" : "Account type",
+    contact: isFa ? "اطلاعات تماس" : "Contact",
+    status: isFa ? "وضعیت" : "Status",
+    joinedAt: isFa ? "تاریخ عضویت" : "Joined at",
+    lastLogin: isFa ? "آخرین ورود" : "Last login",
+    block: isFa ? "مسدود کردن" : "Block",
+    unblock: isFa ? "آزاد کردن" : "Unblock",
+    active: isFa ? "فعال" : "Active",
+    blocked: isFa ? "مسدود" : "Blocked",
+    types: {
+      GAMENET_OWNER: isFa ? "صاحب گیم‌نت" : "Gaming center owner",
+      PLAYER: isFa ? "بازیکن" : "Player",
+      ADMIN: isFa ? "مدیر" : "Administrator",
+    },
+  };
 
   const type = TYPES.find((t) => t === sp.type);
   const q = (sp.q ?? "").trim().slice(0, 60);
@@ -82,26 +111,35 @@ export default async function UsersPage({ searchParams }: Props) {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} dir={isFa ? "rtl" : "ltr"}>
       <div className={styles.pageHead}>
         <div>
-          <h1 className={styles.pageTitle}>کاربران</h1>
-          <p className={styles.pageDesc}>مشاهده، جستجو و مدیریت وضعیت حساب‌ها</p>
+          <h1 className={styles.pageTitle}>{labels.title}</h1>
+          <p className={styles.pageDesc}>{labels.description}</p>
         </div>
       </div>
 
       <div className={styles.tabs}>
-        <Link href={tabHref()} className={`${styles.tab} ${!type ? styles.tabActive : ""}`}>
-          همه <span className={styles.tabCount}>{formatNumber(all)}</span>
+        <Link
+          href={tabHref()}
+          className={`${styles.tab} ${!type ? styles.tabActive : ""}`}
+        >
+          {labels.all}
+          <span className={styles.tabCount}>
+            {formatAdminNumber(all, locale)}
+          </span>
         </Link>
+
         {TYPES.map((t) => (
           <Link
             key={t}
             href={tabHref(t)}
             className={`${styles.tab} ${type === t ? styles.tabActive : ""}`}
           >
-            {ACCOUNT_TYPE_LABEL[t]}
-            <span className={styles.tabCount}>{formatNumber(counts.get(t) ?? 0)}</span>
+            {labels.types[t]}
+            <span className={styles.tabCount}>
+              {formatAdminNumber(counts.get(t) ?? 0, locale)}
+            </span>
           </Link>
         ))}
       </div>
@@ -111,33 +149,35 @@ export default async function UsersPage({ searchParams }: Props) {
         <input
           name="q"
           defaultValue={q}
-          placeholder="جستجوی نام، موبایل یا ایمیل"
+          placeholder={labels.searchPlaceholder}
           className={`${styles.input} ${styles.searchInput}`}
         />
         <button type="submit" className="btn btn-ghost">
-          جستجو
+          {labels.search}
         </button>
       </form>
 
       {users.length === 0 ? (
-        <div className={`${styles.panel} ${styles.empty}`}>کاربری پیدا نشد.</div>
+        <div className={`${styles.panel} ${styles.empty}`}>
+          {labels.noUsers}
+        </div>
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>کاربر</th>
-                <th>نوع حساب</th>
-                <th>تماس</th>
-                <th>وضعیت</th>
-                <th>تاریخ عضویت</th>
-                <th>آخرین ورود</th>
+                <th>{labels.user}</th>
+                <th>{labels.accountType}</th>
+                <th>{labels.contact}</th>
+                <th>{labels.status}</th>
+                <th>{labels.joinedAt}</th>
+                <th>{labels.lastLogin}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {users.map((u) => {
-                const st = userStatus(u.status);
+                const isActive = u.status === "ACTIVE";
                 const canAct =
                   canManageUsers &&
                   u.accountType !== "ADMIN" &&
@@ -149,34 +189,57 @@ export default async function UsersPage({ searchParams }: Props) {
                       {u.firstName} {u.lastName}
                     </td>
                     <td>
-                      <StatusBadge label={ACCOUNT_TYPE_LABEL[u.accountType]} tone="muted" />
+                      <StatusBadge
+                        label={
+                          labels.types[
+                            u.accountType as keyof typeof labels.types
+                          ] ?? u.accountType
+                        }
+                        tone="muted"
+                      />
                     </td>
                     <td>
                       <div className={styles.ltr}>{u.phone}</div>
-                      <div className={`${styles.cellSub} ${styles.ltr}`}>{u.email}</div>
+                      <div className={`${styles.cellSub} ${styles.ltr}`}>
+                        {u.email}
+                      </div>
                     </td>
                     <td>
-                      <StatusBadge label={st.label} tone={st.tone} />
+                      <StatusBadge
+                        label={isActive ? labels.active : labels.blocked}
+                        tone={isActive ? "ok" : "danger"}
+                      />
                     </td>
-                    <td>{formatDate(u.createdAt)}</td>
-                    <td>{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "—"}</td>
+                    <td>{formatAdminDate(u.createdAt, locale)}</td>
+                    <td>
+                      {u.lastLoginAt
+                        ? formatAdminDateTime(u.lastLoginAt, locale)
+                        : "—"}
+                    </td>
                     <td>
                       {canAct && (
-                        <form action={setUserStatusAction} className={styles.inlineForm}>
-                          <input type="hidden" name="userId" value={u.id} />
+                        <form
+                          action={setUserStatusAction}
+                          className={styles.inlineForm}
+                        >
+                          <input
+                            type="hidden"
+                            name="userId"
+                            value={u.id}
+                          />
                           <input
                             type="hidden"
                             name="status"
-                            value={u.status === "ACTIVE" ? "BLOCKED" : "ACTIVE"}
+                            value={isActive ? "BLOCKED" : "ACTIVE"}
                           />
                           <SubmitButton
                             className={
-                              u.status === "ACTIVE"
+                              isActive
                                 ? `btn ${styles.btnDanger} ${styles.btnSm}`
                                 : `btn btn-ghost ${styles.btnSm}`
                             }
                           >
-                            {u.status === "ACTIVE" ? "مسدود کردن" : "آزاد کردن"}
+                            {isActive ? labels.block : labels.unblock}
                           </SubmitButton>
                         </form>
                       )}

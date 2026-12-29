@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { createAdminAccountAction } from "@/lib/actions/admins";
 import { initialAdminState } from "@/lib/admin-types";
 import SubmitButton from "@/components/admin/SubmitButton";
@@ -10,6 +10,8 @@ type RoleOption = {
   id: string;
   name: string;
 };
+
+type Locale = "fa" | "en";
 
 export default function AdminCreateForm({
   roles,
@@ -21,10 +23,32 @@ export default function AdminCreateForm({
     initialAdminState
   );
 
+  const [locale, setLocale] = useState<Locale>("fa");
+
+  useEffect(() => {
+    const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(en|fa)/);
+    setLocale(match?.[1] === "en" ? "en" : "fa");
+  }, []);
+
+  const isEn = locale === "en";
+
+  const labels = {
+    title: isEn ? "Create new administrator account" : "ساخت حساب ادمین جدید",
+    firstName: isEn ? "First name" : "نام",
+    lastName: isEn ? "Last name" : "نام خانوادگی",
+    phone: isEn ? "Mobile number" : "شماره موبایل",
+    email: isEn ? "Email" : "ایمیل",
+    password: isEn ? "Initial password" : "رمز عبور اولیه",
+    confirm: isEn ? "Confirm password" : "تکرار رمز عبور",
+    role: isEn ? "Administrator role" : "نقش ادمین",
+    chooseRole: isEn ? "Select a role" : "انتخاب نقش",
+    submit: isEn ? "Create administrator account" : "ساخت حساب ادمین",
+  };
+
   return (
     <section className={styles.panel}>
       <div className={styles.panelHead}>
-        <h2 className={styles.panelTitle}>ساخت حساب ادمین جدید</h2>
+        <h2 className={styles.panelTitle}>{labels.title}</h2>
       </div>
 
       {state.error && (
@@ -43,7 +67,7 @@ export default function AdminCreateForm({
         <div className={styles.grid2}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-firstName">
-              نام
+              {labels.firstName}
             </label>
             <input
               id="admin-firstName"
@@ -63,7 +87,7 @@ export default function AdminCreateForm({
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-lastName">
-              نام خانوادگی
+              {labels.lastName}
             </label>
             <input
               id="admin-lastName"
@@ -83,7 +107,7 @@ export default function AdminCreateForm({
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-phone">
-              شماره موبایل
+              {labels.phone}
             </label>
             <input
               id="admin-phone"
@@ -104,7 +128,7 @@ export default function AdminCreateForm({
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-email">
-              ایمیل
+              {labels.email}
             </label>
             <input
               id="admin-email"
@@ -125,7 +149,7 @@ export default function AdminCreateForm({
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-password">
-              رمز عبور اولیه
+              {labels.password}
             </label>
             <input
               id="admin-password"
@@ -146,7 +170,7 @@ export default function AdminCreateForm({
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-confirm">
-              تکرار رمز عبور
+              {labels.confirm}
             </label>
             <input
               id="admin-confirm"
@@ -165,7 +189,7 @@ export default function AdminCreateForm({
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="admin-role">
-              نقش ادمین
+              {labels.role}
             </label>
             <select
               id="admin-role"
@@ -174,7 +198,7 @@ export default function AdminCreateForm({
               className={styles.select}
               required
             >
-              <option value="">انتخاب نقش</option>
+              <option value="">{labels.chooseRole}</option>
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.name}
@@ -191,7 +215,7 @@ export default function AdminCreateForm({
 
         <div className={styles.actions}>
           <SubmitButton className="btn btn-primary">
-            ساخت حساب ادمین
+            {labels.submit}
           </SubmitButton>
         </div>
       </form>
