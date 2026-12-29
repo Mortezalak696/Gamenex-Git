@@ -6,6 +6,7 @@ import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
+import { getAdminLocale, type AdminLocale } from "@/lib/admin-i18n";
 
 const FIXED_PLANS = {
   "free-intro": {
@@ -112,58 +113,94 @@ function readText(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
 
-function readNumber(formData: FormData, key: string) {
+function readNumber(
+  formData: FormData,
+  key: string,
+  locale: AdminLocale,
+) {
   const raw = readText(formData, key);
 
   if (!raw) {
-    throw new Error("لطفاً همه مقادیر عددی را وارد کن.");
+    throw new Error(
+      locale === "en"
+        ? "Please enter all numeric values."
+        : "لطفاً همه مقادیر عددی را وارد کن.",
+    );
   }
 
   const value = Number(raw);
 
   if (!Number.isSafeInteger(value)) {
-    throw new Error("مقدار عددی معتبر نیست.");
+    throw new Error(
+      locale === "en"
+        ? "The numeric value is invalid."
+        : "مقدار عددی معتبر نیست.",
+    );
   }
 
   return value;
 }
 
-function readSlug(formData: FormData) {
+function readSlug(formData: FormData, locale: AdminLocale) {
   const slug = readText(formData, "slug");
 
   if (!Object.prototype.hasOwnProperty.call(FIXED_PLANS, slug)) {
-    throw new Error("شناسه پلن معتبر نیست.");
+    throw new Error(
+      locale === "en"
+        ? "The plan identifier is invalid."
+        : "شناسه پلن معتبر نیست.",
+    );
   }
 
   return slug as keyof typeof FIXED_PLANS;
 }
 
-function validatePlan(formData: FormData, slug: keyof typeof FIXED_PLANS) {
+function validatePlan(
+  formData: FormData,
+  slug: keyof typeof FIXED_PLANS,
+  locale: AdminLocale,
+) {
   const definition = FIXED_PLANS[slug];
 
   const description = readText(formData, "description");
-  const durationDays = readNumber(formData, "durationDays");
-  const price = readNumber(formData, "price");
-  const consoles = readNumber(formData, "maxConsoles");
-  const pcs = readNumber(formData, "maxPcs");
+  const durationDays = readNumber(formData, "durationDays", locale);
+  const price = readNumber(formData, "price", locale);
+  const consoles = readNumber(formData, "maxConsoles", locale);
+  const pcs = readNumber(formData, "maxPcs", locale);
 
   if (description.length > 2000) {
-    throw new Error("توضیحات پلن نباید بیشتر از ۲۰۰۰ کاراکتر باشد.");
+    throw new Error(
+      locale === "en"
+        ? "Plan description cannot exceed 2,000 characters."
+        : "توضیحات پلن نباید بیشتر از ۲۰۰۰ کاراکتر باشد.",
+    );
   }
 
   if (
     durationDays < definition.minDuration ||
     durationDays > definition.maxDuration
   ) {
-    throw new Error("مدت پلن معتبر نیست.");
+    throw new Error(
+      locale === "en"
+        ? "The plan duration is invalid."
+        : "مدت پلن معتبر نیست.",
+    );
   }
 
   if (price < 0 || price > 2_000_000_000) {
-    throw new Error("قیمت پلن معتبر نیست.");
+    throw new Error(
+      locale === "en"
+        ? "The plan price is invalid."
+        : "قیمت پلن معتبر نیست.",
+    );
   }
 
   if (consoles < 0 || pcs < 0 || consoles > 1000 || pcs > 1000) {
-    throw new Error("محدودیت دستگاه‌ها معتبر نیست.");
+    throw new Error(
+      locale === "en"
+        ? "The device limits are invalid."
+        : "محدودیت دستگاه‌ها معتبر نیست.",
+    );
   }
 
   const selectedFeatures = formData
@@ -199,9 +236,10 @@ function validatePlan(formData: FormData, slug: keyof typeof FIXED_PLANS) {
 }
 
 export async function savePlanAction(formData: FormData) {
+  const locale = await getAdminLocale();
   const viewer = await requireAdmin("plans.manage");
-  const slug = readSlug(formData);
-  const data = validatePlan(formData, slug);
+  const slug = readSlug(formData, locale);
+  const data = validatePlan(formData, slug, locale);
 
   const plan = await prisma.subscriptionPlan.findUnique({
     where: { slug },
@@ -218,7 +256,9 @@ export async function savePlanAction(formData: FormData) {
 
   if (!plan) {
     throw new Error(
-      "این پلن هنوز در پایگاه داده ثبت نشده است. ابتدا باید پلن‌های اولیه ایجاد شوند.",
+      locale === "en"
+        ? "This plan has not been created in the database yet. Please create the initial plans first."
+        : "این پلن هنوز در پایگاه داده ثبت نشده است. ابتدا باید پلن‌های اولیه ایجاد شوند.",
     );
   }
 
@@ -257,8 +297,9 @@ export async function savePlanAction(formData: FormData) {
 }
 
 export async function togglePlanStatusAction(formData: FormData) {
+  const locale = await getAdminLocale();
   const viewer = await requireAdmin("plans.manage");
-  const slug = readSlug(formData);
+  const slug = readSlug(formData, locale);
 
   const plan = await prisma.subscriptionPlan.findUnique({
     where: { slug },
@@ -270,7 +311,11 @@ export async function togglePlanStatusAction(formData: FormData) {
   });
 
   if (!plan) {
-    throw new Error("پلن موردنظر پیدا نشد.");
+    throw new Error(
+      locale === "en"
+        ? "The requested plan was not found."
+        : "پلن موردنظر پیدا نشد.",
+    );
   }
 
   const nextStatus = !plan.isActive;
