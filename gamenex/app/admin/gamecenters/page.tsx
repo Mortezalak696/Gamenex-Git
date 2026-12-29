@@ -4,7 +4,12 @@ import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import StatusBadge from "@/components/admin/StatusBadge";
 import Pager from "@/components/admin/Pager";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import {
+  formatAdminDateTime,
+  formatAdminNumber,
+  getAdminLocale,
+  getAdminMessages,
+} from "@/lib/admin-i18n";
 import styles from "@/components/admin/admin.module.css";
 
 const PAGE_SIZE = 20;
@@ -24,13 +29,6 @@ const STATUSES = [
   "REJECTED",
 ] as const;
 
-const STATUS_LABELS: Record<string, string> = {
-  NOT_SUBMITTED: "ارسال نشده",
-  PENDING: "در انتظار بررسی",
-  APPROVED: "تأیید شده",
-  REJECTED: "رد شده",
-};
-
 function getTone(status: string) {
   if (status === "APPROVED") return "ok" as const;
   if (status === "REJECTED") return "danger" as const;
@@ -41,10 +39,20 @@ function getTone(status: string) {
 export default async function GameCentersPage({ searchParams }: Props) {
   await requireAdmin("gamecenters.view");
 
+  const locale = await getAdminLocale();
+  const t = getAdminMessages(locale);
+
   const sp = await searchParams;
   const status = STATUSES.find((item) => item === sp.status);
   const q = (sp.q ?? "").trim().slice(0, 80);
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+
+  const statusLabels: Record<string, string> = {
+    NOT_SUBMITTED: t.common.notSubmitted,
+    PENDING: t.common.pending,
+    APPROVED: t.common.approved,
+    REJECTED: t.common.rejected,
+  };
 
   const where = {
     ...(status ? { adminReviewStatus: status } : {}),
@@ -115,13 +123,34 @@ export default async function GameCentersPage({ searchParams }: Props) {
     return query ? `/admin/gamecenters?${query}` : "/admin/gamecenters";
   };
 
+  function getOwnerApprovalLabel(value: string) {
+    switch (value) {
+      case "NOT_REQUIRED":
+        return t.common.notRequired;
+      case "PENDING":
+        return t.gameCenters.ownerWaiting;
+      case "APPROVED":
+        return t.common.approved;
+      case "REJECTED":
+        return t.common.rejected;
+      case "EXPIRED":
+        return t.gameCenters.ownerExpired;
+      case "CANCELED":
+        return t.gameCenters.ownerCanceled;
+      default:
+        return value;
+    }
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.pageHead}>
         <div>
-          <h1 className={styles.pageTitle}>گیم‌نت‌ها</h1>
+          <h1 className={styles.pageTitle}>
+            {t.gameCenters.title}
+          </h1>
           <p className={styles.pageDesc}>
-            مشاهده و بررسی درخواست‌های ثبت گیم‌نت
+            {t.gameCenters.description}
           </p>
         </div>
       </div>
@@ -131,9 +160,9 @@ export default async function GameCentersPage({ searchParams }: Props) {
           href={statusHref()}
           className={`${styles.tab} ${!status ? styles.tabActive : ""}`}
         >
-          همه
+          {t.common.all}
           <span className={styles.tabCount}>
-            {formatNumber(allCount)}
+            {formatAdminNumber(allCount, locale)}
           </span>
         </Link>
 
@@ -145,9 +174,9 @@ export default async function GameCentersPage({ searchParams }: Props) {
               status === item ? styles.tabActive : ""
             }`}
           >
-            {STATUS_LABELS[item]}
+            {statusLabels[item]}
             <span className={styles.tabCount}>
-              {formatNumber(counts.get(item) ?? 0)}
+              {formatAdminNumber(counts.get(item) ?? 0, locale)}
             </span>
           </Link>
         ))}
@@ -161,31 +190,31 @@ export default async function GameCentersPage({ searchParams }: Props) {
         <input
           name="q"
           defaultValue={q}
-          placeholder="جستجوی نام گیم‌نت، شهر، استان یا تلفن"
+          placeholder={t.gameCenters.searchPlaceholder}
           className={`${styles.input} ${styles.searchInput}`}
         />
 
         <button type="submit" className="btn btn-ghost">
-          جستجو
+          {t.common.search}
         </button>
       </form>
 
       {centers.length === 0 ? (
         <div className={`${styles.panel} ${styles.empty}`}>
-          گیم‌نتی پیدا نشد.
+          {t.gameCenters.noResults}
         </div>
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>نام گیم‌نت</th>
-                <th>ثبت‌کننده</th>
-                <th>شهر</th>
-                <th>تعداد دستگاه</th>
-                <th>بررسی مدیر</th>
-                <th>تأیید مالک</th>
-                <th>تاریخ ثبت</th>
+                <th>{t.gameCenters.name}</th>
+                <th>{t.gameCenters.submitter}</th>
+                <th>{t.gameCenters.city}</th>
+                <th>{t.gameCenters.devices}</th>
+                <th>{t.gameCenters.adminReview}</th>
+                <th>{t.gameCenters.ownerApproval}</th>
+                <th>{t.gameCenters.createdAt}</th>
                 <th />
               </tr>
             </thead>
@@ -206,12 +235,14 @@ export default async function GameCentersPage({ searchParams }: Props) {
                     {center.province}، {center.city}
                   </td>
 
-                  <td>{formatNumber(center.deviceCount)}</td>
+                  <td>
+                    {formatAdminNumber(center.deviceCount, locale)}
+                  </td>
 
                   <td>
                     <StatusBadge
                       label={
-                        STATUS_LABELS[center.adminReviewStatus] ??
+                        statusLabels[center.adminReviewStatus] ??
                         center.adminReviewStatus
                       }
                       tone={getTone(center.adminReviewStatus)}
@@ -220,31 +251,23 @@ export default async function GameCentersPage({ searchParams }: Props) {
 
                   <td>
                     <StatusBadge
-                      label={
-                        center.ownerApprovalStatus === "NOT_REQUIRED"
-                          ? "نیازی نیست"
-                          : center.ownerApprovalStatus === "PENDING"
-                            ? "در انتظار"
-                            : center.ownerApprovalStatus === "APPROVED"
-                              ? "تأیید شده"
-                              : center.ownerApprovalStatus === "REJECTED"
-                                ? "رد شده"
-                                : center.ownerApprovalStatus === "EXPIRED"
-                                  ? "منقضی"
-                                  : "لغو شده"
-                      }
+                      label={getOwnerApprovalLabel(
+                        center.ownerApprovalStatus
+                      )}
                       tone={getTone(center.ownerApprovalStatus)}
                     />
                   </td>
 
-                  <td>{formatDateTime(center.createdAt)}</td>
+                  <td>
+                    {formatAdminDateTime(center.createdAt, locale)}
+                  </td>
 
                   <td>
                     <Link
                       href={`/admin/gamecenters/${center.id}`}
                       className={`btn btn-ghost ${styles.btnSm}`}
                     >
-                      مشاهده
+                      {t.common.view}
                     </Link>
                   </td>
                 </tr>
