@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
+import { getAdminLocale } from "@/lib/admin-i18n";
 import type { AdminFormState } from "@/lib/admin-types";
 
 function text(formData: FormData, key: string): string {
@@ -57,19 +58,34 @@ export async function rejectGameCenterAction(
   formData: FormData
 ): Promise<AdminFormState> {
   const viewer = await requireAdmin("gamecenters.review");
+  const locale = await getAdminLocale();
+  const isEn = locale === "en";
+
   const id = text(formData, "id");
   const reason = text(formData, "reason");
 
   if (!id) {
-    return { error: "شناسه گیم‌نت معتبر نیست." };
+    return {
+      error: isEn
+        ? "Invalid gaming center ID."
+        : "شناسه گیم‌نت معتبر نیست.",
+    };
   }
 
   if (reason.length < 5) {
-    return { error: "دلیل رد باید حداقل ۵ حرف باشد." };
+    return {
+      error: isEn
+        ? "The rejection reason must be at least 5 characters."
+        : "دلیل رد باید حداقل ۵ حرف باشد.",
+    };
   }
 
   if (reason.length > 500) {
-    return { error: "دلیل رد حداکثر می‌تواند ۵۰۰ حرف باشد." };
+    return {
+      error: isEn
+        ? "The rejection reason cannot exceed 500 characters."
+        : "دلیل رد حداکثر می‌تواند ۵۰۰ حرف باشد.",
+    };
   }
 
   const result = await prisma.gameCenter.updateMany({
@@ -89,7 +105,9 @@ export async function rejectGameCenterAction(
 
   if (result.count === 0) {
     return {
-      error: "این درخواست در وضعیت قابل بررسی نیست یا تأیید مالک قانونی هنوز انجام نشده است.",
+      error: isEn
+        ? "This request cannot be reviewed in its current state, or legal owner approval is still pending."
+        : "این درخواست در وضعیت قابل بررسی نیست یا تأیید مالک قانونی هنوز انجام نشده است.",
     };
   }
 
@@ -104,7 +122,11 @@ export async function rejectGameCenterAction(
 
   refresh();
 
-  return { ok: "درخواست گیم‌نت رد شد." };
+  return {
+    ok: isEn
+      ? "The gaming center request has been rejected."
+      : "درخواست گیم‌نت رد شد.",
+  };
 }
 
 export async function setGameCenterStatusAction(
