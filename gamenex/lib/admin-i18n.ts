@@ -24,6 +24,29 @@ const messages = {
       expired: "منقضی",
       canceled: "لغو شده",
     },
+    accountTypes: {
+      PLAYER: "بازیکن",
+      GAMENET_OWNER: "صاحب گیم‌نت",
+      ADMIN: "مدیر",
+    },
+    auditActions: {
+      "auth.login": "ورود به حساب",
+      "auth.register": "ثبت‌نام",
+      "owner.created": "ساخت مالک سامانه",
+      "gamecenter.approve": "تأیید گیم‌نت",
+      "gamecenter.reject": "رد گیم‌نت",
+      "gamecenter.suspend": "تعلیق گیم‌نت",
+      "gamecenter.unsuspend": "رفع تعلیق گیم‌نت",
+      "user.block": "مسدودسازی کاربر",
+      "user.unblock": "آزادسازی کاربر",
+      "admin.create": "ساخت مدیر",
+      "admin.role": "تغییر نقش مدیر",
+      "admin.block": "مسدودسازی مدیر",
+      "admin.unblock": "آزادسازی مدیر",
+      "role.create": "ساخت نقش",
+      "role.update": "ویرایش نقش",
+      "role.delete": "حذف نقش",
+    },
     dashboard: {
       greeting: "سلام",
       welcome: "به پنل مدیریت گیمر کلاب خوش آمدید.",
@@ -101,6 +124,29 @@ const messages = {
       expired: "Expired",
       canceled: "Canceled",
     },
+    accountTypes: {
+      PLAYER: "Player",
+      GAMENET_OWNER: "Gaming center owner",
+      ADMIN: "Administrator",
+    },
+    auditActions: {
+      "auth.login": "Signed in",
+      "auth.register": "Registered",
+      "owner.created": "System owner created",
+      "gamecenter.approve": "Gaming center approved",
+      "gamecenter.reject": "Gaming center rejected",
+      "gamecenter.suspend": "Gaming center suspended",
+      "gamecenter.unsuspend": "Gaming center suspension lifted",
+      "user.block": "User blocked",
+      "user.unblock": "User unblocked",
+      "admin.create": "Administrator created",
+      "admin.role": "Administrator role changed",
+      "admin.block": "Administrator blocked",
+      "admin.unblock": "Administrator unblocked",
+      "role.create": "Role created",
+      "role.update": "Role updated",
+      "role.delete": "Role deleted",
+    },
     dashboard: {
       greeting: "Hello",
       welcome: "Welcome to the Gamer Club admin panel.",
@@ -175,20 +221,14 @@ export function formatAdminNumber(value: number, locale: AdminLocale) {
   return new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US").format(value);
 }
 
-export function formatAdminDate(
-  value: Date | string,
-  locale: AdminLocale,
-) {
+export function formatAdminDate(value: Date | string, locale: AdminLocale) {
   return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-GB", {
     dateStyle: "medium",
     timeZone: "Asia/Tehran",
   }).format(new Date(value));
 }
 
-export function formatAdminDateTime(
-  value: Date | string,
-  locale: AdminLocale,
-) {
+export function formatAdminDateTime(value: Date | string, locale: AdminLocale) {
   return new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",

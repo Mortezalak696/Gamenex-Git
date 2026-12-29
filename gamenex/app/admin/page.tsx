@@ -13,7 +13,7 @@ import {
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { auditLabel, dayKey } from "@/lib/format";
+import { dayKey } from "@/lib/format";
 import {
   formatAdminDate,
   formatAdminDateTime,
@@ -46,32 +46,6 @@ function Stat({
       </div>
     </div>
   );
-}
-
-function accountTypeLabel(type: string, locale: "fa" | "en") {
-  const labels = {
-    fa: {
-      PLAYER: "بازیکن",
-      GAMENET_OWNER: "صاحب گیم‌نت",
-      ADMIN: "مدیر",
-    },
-    en: {
-      PLAYER: "Player",
-      GAMENET_OWNER: "Gaming center owner",
-      ADMIN: "Administrator",
-    },
-  };
-
-  return labels[locale][type as keyof typeof labels.fa] ?? type;
-}
-
-function activityLabel(action: string, locale: "fa" | "en") {
-  if (locale === "fa") return auditLabel(action);
-
-  return action
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export default async function AdminDashboardPage() {
@@ -200,8 +174,8 @@ export default async function AdminDashboardPage() {
   const pendingMessage =
     pendingCount > 0
       ? isFa
-        ? `${formatAdminNumber(pendingCount, locale)} درخواست گیم‌نت منتظر بررسی است.`
-        : `${formatAdminNumber(pendingCount, locale)} gaming center ${pendingCount === 1 ? "request is" : "requests are"} awaiting review.`
+        ? `${formatAdminNumber(pendingCount, locale)} ${t.dashboard.pendingRequests}`
+        : `${formatAdminNumber(pendingCount, locale)} ${pendingCount === 1 ? "gaming center request is" : "gaming center requests are"} awaiting review.`
       : t.dashboard.noPendingRequests;
 
   return (
@@ -343,7 +317,11 @@ export default async function AdminDashboardPage() {
                       </div>
 
                       <StatusBadge
-                        label={accountTypeLabel(user.accountType, locale)}
+                        label={
+                          t.accountTypes[
+                            user.accountType as keyof typeof t.accountTypes
+                          ] ?? user.accountType
+                        }
                         tone="muted"
                       />
                     </li>
@@ -421,7 +399,9 @@ export default async function AdminDashboardPage() {
                   <li key={log.id} className={styles.listItem}>
                     <div>
                       <div className={styles.listMain}>
-                        {activityLabel(log.action, locale)}
+                        {t.auditActions[
+                          log.action as keyof typeof t.auditActions
+                        ] ?? log.action}
                       </div>
 
                       <div className={styles.listSub}>
