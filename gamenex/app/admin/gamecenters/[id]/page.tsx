@@ -108,6 +108,7 @@ export default async function GameCenterDetailsPage({ params }: PageProps) {
         suspended: "Suspended",
         notSubmitted: "Not submitted",
         pending: "Pending review",
+        pendingPayment: "Awaiting payment",
         approved: "Approved",
         rejected: "Rejected",
         notRequired: "Approval not required",
@@ -165,6 +166,7 @@ export default async function GameCenterDetailsPage({ params }: PageProps) {
         suspended: "تعلیق شده",
         notSubmitted: "ارسال نشده",
         pending: "در انتظار بررسی",
+        pendingPayment: "در انتظار پرداخت",
         approved: "تأیید شده",
         rejected: "رد شده",
         notRequired: "نیازی به تأیید ندارد",
@@ -206,6 +208,9 @@ export default async function GameCenterDetailsPage({ params }: PageProps) {
       subscriptions: {
         orderBy: { createdAt: "desc" },
         take: 5,
+        include: {
+          plan: true,
+        },
       },
       auditLogs: {
         orderBy: { createdAt: "desc" },
@@ -274,6 +279,7 @@ export default async function GameCenterDetailsPage({ params }: PageProps) {
     EXPIRED: labels.expired,
     CANCELED: labels.canceled,
     PENDING: labels.pending,
+    PENDING_PAYMENT: labels.pendingPayment,
   };
 
   const formatDate = (value: Date | null | undefined) =>
@@ -488,7 +494,7 @@ export default async function GameCenterDetailsPage({ params }: PageProps) {
                 {center.subscriptions.map((subscription) => (
                   <div className={styles.recordItem} key={subscription.id}>
                     <div className={styles.recordMain}>
-                      <strong>{subscription.planId}</strong>
+                      <strong>{subscription.plan.name}</strong>
                       <span className={styles.recordSub}>
                         {formatDate(subscription.createdAt)}
                       </span>
