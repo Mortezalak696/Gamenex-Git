@@ -128,6 +128,24 @@ export default async function AdminPlansPage() {
     if (kind === "trial") return labels.trial;
     return labels.paid;
   }
+  function getDefaultPlanName(
+  definition: (typeof PLAN_DEFINITIONS)[number]
+) {
+  if (!isEnglish) return definition.name;
+
+  switch (definition.slug) {
+    case "free-intro":
+      return "Free Introduction";
+    case "free-trial":
+      return "Free Trial";
+    case "normal":
+      return "Standard";
+    case "pro":
+      return "Pro";
+    case "pro-plus":
+      return "Pro Plus";
+  }
+}
 
   return (
     <div className={styles.page}>
@@ -188,7 +206,7 @@ export default async function AdminPlansPage() {
                 </div>
 
                 <h3 className="admin-plan-name">
-                  {plan?.name ?? definition.name}
+                  {plan?.name ?? getDefaultPlanName(definition)}
                 </h3>
 
                 <p className="admin-plan-description">
