@@ -38,6 +38,7 @@ export default async function AdminLayout({
       items={NAV}
       userName={`${viewer.firstName} ${viewer.lastName}`}
       roleLabel="مالک سامانه"
+      isOwner={true}
       initialMode={mode}
       initialLocale={initialLocale}
     >

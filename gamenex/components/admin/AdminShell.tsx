@@ -61,6 +61,7 @@ type Props = {
   items: NavItem[];
   userName: string;
   roleLabel: string;
+  isOwner: boolean;
   initialMode: PanelMode;
   initialLocale: Locale;
   children: ReactNode;
@@ -153,6 +154,7 @@ export default function AdminShell({
   items,
   userName,
   roleLabel,
+  isOwner,
   initialMode,
   initialLocale,
   children,
@@ -169,6 +171,12 @@ export default function AdminShell({
 
   const isRtl = locale === "fa";
   const labels = TEXT[locale];
+
+  const displayedRoleLabel = isOwner
+    ? locale === "en"
+      ? "System owner"
+      : "مالک سامانه"
+    : roleLabel;
 
   useEffect(() => {
     const savedWidth = Number(
@@ -345,7 +353,7 @@ export default function AdminShell({
 
             <div>
               <div className={styles.userName}>{userName}</div>
-              <div className={styles.userRole}>{roleLabel}</div>
+              <div className={styles.userRole}>{displayedRoleLabel}</div>
             </div>
           </div>
 

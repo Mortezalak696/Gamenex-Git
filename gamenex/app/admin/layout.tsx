@@ -9,8 +9,6 @@ import "./admin-theme.css";
 import AdminShell, { type NavItem } from "@/components/admin/AdminShell";
 import ScrollManager from "@/components/ScrollManager";
 import { requireAdmin } from "@/lib/auth";
-import { getPrefs } from "@/lib/prefs-server";
-import { dictionaries } from "@/lib/i18n";
 import { PANEL_MODE_COOKIE, type PanelMode } from "@/lib/admin-mode";
 import type { Permission } from "@/lib/permissions";
 
@@ -35,13 +33,18 @@ const NAV: ProtectedNavItem[] = [
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale } = await getPrefs();
-  const t = dictionaries[locale];
+  const store = await cookies();
+  const locale = store.get(LOCALE_COOKIE)?.value === "en" ? "en" : "fa";
 
-  return {
-    title: t.meta.title,
-    description: t.meta.description,
-  };
+  return locale === "en"
+    ? {
+        title: "Gamer Club Admin Panel",
+        description: "Manage the Gamer Club platform.",
+      }
+    : {
+        title: "پنل مدیریت گیمر کلاب",
+        description: "مدیریت سامانه گیمر کلاب",
+      };
 }
 
 export default async function AdminRootLayout({
@@ -76,9 +79,7 @@ export default async function AdminRootLayout({
   const userName =
     `${viewer.firstName} ${viewer.lastName}`.trim() || "مدیر سامانه";
 
-  const roleLabel = viewer.isOwner
-    ? "مالک سامانه"
-    : viewer.roleName ?? "مدیر سامانه";
+  const roleLabel = viewer.roleName ?? "مدیر سامانه";
 
   return (
     <html
@@ -92,6 +93,7 @@ export default async function AdminRootLayout({
           items={items}
           userName={userName}
           roleLabel={roleLabel}
+          isOwner={viewer.isOwner}
           initialMode={mode}
           initialLocale={initialLocale}
         >
