@@ -19,6 +19,13 @@ type Props = {
   canSuspend: boolean;
 };
 
+type Locale = "fa" | "en";
+
+function readLocale(): Locale {
+  const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(fa|en)/);
+  return match?.[1] === "en" ? "en" : "fa";
+}
+
 export default function ReviewActions({
   id,
   adminReviewStatus,
@@ -32,11 +39,17 @@ export default function ReviewActions({
     initialAdminState
   );
 
-  const [locale, setLocale] = useState<"fa" | "en">("fa");
+  const [locale, setLocale] = useState<Locale>("fa");
 
   useEffect(() => {
-    const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(fa|en)/);
-    setLocale(match?.[1] === "en" ? "en" : "fa");
+    const syncLocale = () => setLocale(readLocale());
+
+    syncLocale();
+    window.addEventListener("gx-admin-locale-change", syncLocale);
+
+    return () => {
+      window.removeEventListener("gx-admin-locale-change", syncLocale);
+    };
   }, []);
 
   const isEn = locale === "en";

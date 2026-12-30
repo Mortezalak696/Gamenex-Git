@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
@@ -13,6 +14,11 @@ type RoleOption = {
 
 type Locale = "fa" | "en";
 
+function readLocale(): Locale {
+  const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(en|fa)/);
+  return match?.[1] === "en" ? "en" : "fa";
+}
+
 export default function AdminCreateForm({
   roles,
 }: {
@@ -26,8 +32,14 @@ export default function AdminCreateForm({
   const [locale, setLocale] = useState<Locale>("fa");
 
   useEffect(() => {
-    const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(en|fa)/);
-    setLocale(match?.[1] === "en" ? "en" : "fa");
+    const syncLocale = () => setLocale(readLocale());
+
+    syncLocale();
+    window.addEventListener("gx-admin-locale-change", syncLocale);
+
+    return () => {
+      window.removeEventListener("gx-admin-locale-change", syncLocale);
+    };
   }, []);
 
   const isEn = locale === "en";

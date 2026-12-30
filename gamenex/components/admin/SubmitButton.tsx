@@ -5,6 +5,13 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+type Locale = "fa" | "en";
+
+function readLocale(): Locale {
+  const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(fa|en)/);
+  return match?.[1] === "en" ? "en" : "fa";
+}
+
 export default function SubmitButton({
   children,
   className,
@@ -15,12 +22,17 @@ export default function SubmitButton({
   pendingText?: string;
 }) {
   const { pending } = useFormStatus();
-  const [locale, setLocale] = useState<"fa" | "en">("fa");
+  const [locale, setLocale] = useState<Locale>("fa");
 
   useEffect(() => {
-    const match = document.cookie.match(/(?:^|;\s*)gx-admin-locale=(fa|en)/);
+    const syncLocale = () => setLocale(readLocale());
 
-    setLocale(match?.[1] === "en" ? "en" : "fa");
+    syncLocale();
+    window.addEventListener("gx-admin-locale-change", syncLocale);
+
+    return () => {
+      window.removeEventListener("gx-admin-locale-change", syncLocale);
+    };
   }, []);
 
   const defaultPendingText =

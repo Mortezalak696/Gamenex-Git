@@ -206,6 +206,7 @@ export default function AdminShell({
 
     setPref(LOCALE_COOKIE, next);
     setLocale(next);
+    window.dispatchEvent(new Event("gx-admin-locale-change"));
     router.refresh();
   }
 
